@@ -9,9 +9,12 @@ const loadPreload = require("../tests/load-preload.cjs");
 async function main() {
   assert.equal(process.platform, "win32");
   const root = path.resolve(__dirname, "..");
-  const oldBundle = path.join(root, "dist", "market");
+  const oldBundle = process.env.WINDOWTABS_OLD_BUNDLE;
+  assert.ok(oldBundle && fs.existsSync(path.join(oldBundle, "dist", "market", "helper", "current.json")),
+    "The verified 11.24 fixture must come from its pinned release commit");
+  const oldMarket = path.join(oldBundle, "dist", "market");
   const newBundle = path.join(root, "helper");
-  const oldManifest = JSON.parse(fs.readFileSync(path.join(oldBundle, "helper/current.json"), "utf8"));
+  const oldManifest = JSON.parse(fs.readFileSync(path.join(oldMarket, "helper/current.json"), "utf8"));
   const newManifest = JSON.parse(fs.readFileSync(path.join(newBundle, "current.json"), "utf8"));
   assert.equal(oldManifest.version, "ss_2026.11.24");
   assert.equal(newManifest.version, "ss_2026.11.29");
@@ -51,7 +54,7 @@ async function main() {
   }
   try {
     let original;
-    await run(oldBundle, oldManifest, "old", async client => {
+    await run(oldMarket, oldManifest, "old", async client => {
       const snapshot = await client.request("settingsSnapshot");
       original = snapshot.values.HideInactiveTabs;
       const changed = !original;
@@ -65,7 +68,7 @@ async function main() {
       const saved = await client.request("settingsApply", {changes:[{path:"SnapButtonOnlyMargin",before:snapshot.values.SnapButtonOnlyMargin,value:false}]});
       assert.equal(saved.values.SnapButtonOnlyMargin, false);
     });
-    await run(oldBundle, oldManifest, "rollback", async client => {
+    await run(oldMarket, oldManifest, "rollback", async client => {
       const snapshot = await client.request("settingsSnapshot");
       assert.equal(snapshot.values.HideInactiveTabs, !original, "rollback could not read old setting");
     });

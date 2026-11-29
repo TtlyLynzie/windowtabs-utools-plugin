@@ -153,7 +153,14 @@ jobs:
       - name: Test real-core upgrade and rollback
         timeout-minutes: 3
         shell: pwsh
-        run: node scripts/Test-UpgradeRollback.cjs
+        run: |
+          $fixture = Join-Path $env:RUNNER_TEMP 'windowtabs-legacy-fixture'
+          git fetch --depth 1 origin 0e757224a21cd7b799f0c070f728e0bda1a94016
+          if ($LASTEXITCODE -ne 0) { throw 'Could not fetch the verified 11.24 release commit.' }
+          git worktree add --detach $fixture 0e757224a21cd7b799f0c070f728e0bda1a94016
+          if ($LASTEXITCODE -ne 0) { throw 'Could not check out the verified 11.24 release commit.' }
+          $env:WINDOWTABS_OLD_BUNDLE = $fixture
+          node scripts/Test-UpgradeRollback.cjs
 
       - name: Package verified marketplace directory
         shell: bash
