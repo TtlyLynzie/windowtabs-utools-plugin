@@ -150,6 +150,11 @@ jobs:
           $current | Add-Member -NotePropertyName runtimeVerification -NotePropertyValue (Get-Content runtime-proof.json -Raw | ConvertFrom-Json)
           $current | ConvertTo-Json -Depth 8 | Set-Content helper\current.json -Encoding UTF8
 
+      - name: Test real-core upgrade and rollback
+        timeout-minutes: 3
+        shell: pwsh
+        run: node scripts/Test-UpgradeRollback.cjs
+
       - name: Package verified marketplace directory
         shell: bash
         run: bash package-plugin.sh
