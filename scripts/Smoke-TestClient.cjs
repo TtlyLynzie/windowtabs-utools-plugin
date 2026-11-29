@@ -51,6 +51,18 @@ async function main() {
     const initial = await client.request("settingsSnapshot", {}, 8000);
     assert.equal(initial.contractVersion, 1);
     assert.deepEqual(Object.keys(initial.values).sort(), schema.fields.map(field => field.path).sort());
+    for (const key of ["SnapDetectionMode", "SnapButtonOnlyMargin", "CloseAllTabsButtonMode",
+      "TabEdgeTop.addTabButton", "CloseAllTabsButton.Top.show", "CloseAllTabsButton.Top.start",
+      "CloseAllTabsButton.Top.end"]) {
+      const field = schema.fields.find(item => item.path === key);
+      assert.ok(field, `New upstream setting is missing: ${key}`);
+      const before = initial.values[key];
+      const value = field.type === "boolean" ? !before : field.options.find(item => item.value !== before).value;
+      const applied = await client.request("settingsApply", {changes:[{path:key,before,value}]}, 8000);
+      assert.deepEqual(applied.values[key], value, `${key} must round-trip`);
+      const reverted = await client.request("settingsApply", {changes:[{path:key,before:value,value:before}]}, 8000);
+      assert.deepEqual(reverted.values[key], before, `${key} must restore`);
+    }
     const target = schema.fields.find(field => field.path === "EnableDarkMode");
     const before = initial.values[target.path], changed = !before;
     const applied = await client.request("settingsApply", { changes: [{path:target.path,before,value:changed}] }, 8000);

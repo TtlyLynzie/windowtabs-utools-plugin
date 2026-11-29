@@ -131,6 +131,8 @@ module IntegratedSettings =
                     if path = "RunAtStartup" then token (Services.settings.getValue("runAtStartup"))
                     elif path.StartsWith("TabAppearance.") then at a (path.Substring(14))
                     elif path.StartsWith("HotKeys.") then token (Services.program.getHotKey(path.Substring(8)))
+                    elif path.StartsWith("TabEdge") || path.StartsWith("CloseAllTabsButton.") then
+                        if raw.Type <> JTokenType.Null then raw else f.["default"].DeepClone()
                     elif not (isNull f.["inherit"]) && bool f.["inherit"] then raw
                     elif path = "TabEdges" then
                         JArray(TabEdgeSettings.listedOf root |> List.map(fun e -> token (TabEdgeSettings.edgeName e)) |> List.toArray) :> JToken
@@ -209,6 +211,12 @@ module IntegratedSettings =
                     | Some f -> validate f c.["value"]
                     if not (JToken.DeepEquals(current.[path], c.["before"])) then fail "SETTINGS_CONFLICT" path
                     if path <> "RunAtStartup" then pathPut root path c.["value"]
+                if changes |> Seq.exists(fun c -> str c.["path"] = "SnapTabMarginMode" || str c.["path"] = "SnapDetectionMode") then
+                    let margin = str (pathGet root "SnapTabMarginMode")
+                    let detection = str (pathGet root "SnapDetectionMode")
+                    let enabled = margin <> "none"
+                    pathPut root "SnapTabHeightMargin" (token enabled)
+                    if enabled then pathPut root "SnapTabMarginMode" (token (if detection = "all" then "all" else "windowtabs"))
                 let ctrl,alt = pathGet root "EnableCtrlNumberHotKey", pathGet root "EnableAltNumberHotKey"
                 if ctrl.Type = JTokenType.Boolean && alt.Type = JTokenType.Boolean && bool ctrl && bool alt then fail "INVALID_SETTING" "Number key modes must be exclusive."
                 // Validate duplicate effective shortcuts using the upstream policy.

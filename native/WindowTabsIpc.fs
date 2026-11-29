@@ -54,7 +54,8 @@ module WindowTabsIpc =
            "TabVerticalDirection"; "HideTabsWhenDownByDefault"
            "HideTabsDelayMilliseconds"; "HideTabsOnFullscreen"
            "HideTabsWhileMoving"; "LockWindowPosition"; "SnapTabHeightMargin"; "SnapTabMarginDelayMilliseconds"
-           "ChangeTabPositionOnSnap"; "SnapOnDragDetach"; "TabAppearance"
+           "ChangeTabPositionOnSnap"; "SnapDetectionMode"; "SnapButtonOnlyMargin"
+           "CloseAllTabsButton"; "CloseAllTabsButtonMode"; "SnapOnDragDetach"; "TabAppearance"
            "IsDisabled"; "EnableDarkMode" |]
 
     let private makeObject (properties: JProperty array) = JObject(properties)
@@ -159,7 +160,7 @@ module WindowTabsIpc =
           | "hello" ->
               success (makeObject([| JProperty("coreVersion", coreVersion);
                                  JProperty("protocolVersion", protocolVersion);
-                                 JProperty("buildId", coreVersion + "-upstream-integrated-v16");
+                                 JProperty("buildId", coreVersion + "-upstream-integrated-v17");
                                  JProperty("pid", Process.GetCurrentProcess().Id);
                                  JProperty("groupCount", 0);
                                  JProperty("capabilities", JArray([| JValue("status") :> JToken; JValue("config") :> JToken; JValue("integrated-settings-v1") :> JToken |]));

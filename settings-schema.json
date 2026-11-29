@@ -1,7 +1,232 @@
 {
   "contractVersion": 1,
-  "upstream": "ss_2026.11.24",
+  "upstream": "ss_2026.11.29",
   "fields": [
+    {
+      "path": "SnapDetectionMode",
+      "label": "检测窗口吸附的方式",
+      "page": "behavior",
+      "type": "select",
+      "default": "windowtabs",
+      "options": [
+        {
+          "value": "windowtabs",
+          "label": "仅 WindowTabs 吸附或移动"
+        },
+        {
+          "value": "all",
+          "label": "也检测 Windows 吸附"
+        }
+      ]
+    },
+    {
+      "path": "SnapButtonOnlyMargin",
+      "label": "仅为标签按钮留出空间",
+      "page": "behavior",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "path": "CloseAllTabsButtonMode",
+      "label": "关闭全部标签时的确认方式",
+      "page": "behavior",
+      "type": "select",
+      "default": "confirm",
+      "options": [
+        {
+          "value": "confirm",
+          "label": "关闭前确认"
+        },
+        {
+          "value": "immediate",
+          "label": "立即关闭"
+        }
+      ]
+    },
+    {
+      "path": "TabEdgeTop.addTabButton",
+      "label": "显示添加标签按钮",
+      "page": "appearance",
+      "group": "顶部",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "path": "CloseAllTabsButton.Top.show",
+      "label": "关闭全部标签按钮的显示方式",
+      "page": "appearance",
+      "group": "顶部",
+      "type": "select",
+      "default": "tabs",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "隐藏"
+        },
+        {
+          "value": "always",
+          "label": "始终显示"
+        },
+        {
+          "value": "tabs",
+          "label": "有标签时显示"
+        }
+      ]
+    },
+    {
+      "path": "CloseAllTabsButton.Top.start",
+      "label": "在边缘起始处显示关闭全部按钮",
+      "page": "appearance",
+      "group": "顶部",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "CloseAllTabsButton.Top.end",
+      "label": "在边缘末端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "顶部",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "path": "TabEdgeLeft.addTabButton",
+      "label": "显示添加标签按钮",
+      "page": "appearance",
+      "group": "左侧",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "path": "CloseAllTabsButton.Left.show",
+      "label": "关闭全部标签按钮的显示方式",
+      "page": "appearance",
+      "group": "左侧",
+      "type": "select",
+      "default": "hidden",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "隐藏"
+        },
+        {
+          "value": "always",
+          "label": "始终显示"
+        },
+        {
+          "value": "tabs",
+          "label": "有标签时显示"
+        }
+      ]
+    },
+    {
+      "path": "CloseAllTabsButton.Left.start",
+      "label": "在边缘起始处显示关闭全部按钮",
+      "page": "appearance",
+      "group": "左侧",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "path": "CloseAllTabsButton.Left.end",
+      "label": "在边缘末端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "左侧",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "TabEdgeRight.addTabButton",
+      "label": "显示添加标签按钮",
+      "page": "appearance",
+      "group": "右侧",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "path": "CloseAllTabsButton.Right.show",
+      "label": "关闭全部标签按钮的显示方式",
+      "page": "appearance",
+      "group": "右侧",
+      "type": "select",
+      "default": "hidden",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "隐藏"
+        },
+        {
+          "value": "always",
+          "label": "始终显示"
+        },
+        {
+          "value": "tabs",
+          "label": "有标签时显示"
+        }
+      ]
+    },
+    {
+      "path": "CloseAllTabsButton.Right.start",
+      "label": "在边缘起始处显示关闭全部按钮",
+      "page": "appearance",
+      "group": "右侧",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "path": "CloseAllTabsButton.Right.end",
+      "label": "在边缘末端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "右侧",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "TabEdgeBottom.addTabButton",
+      "label": "显示添加标签按钮",
+      "page": "appearance",
+      "group": "底部",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "path": "CloseAllTabsButton.Bottom.show",
+      "label": "关闭全部标签按钮的显示方式",
+      "page": "appearance",
+      "group": "底部",
+      "type": "select",
+      "default": "hidden",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "隐藏"
+        },
+        {
+          "value": "always",
+          "label": "始终显示"
+        },
+        {
+          "value": "tabs",
+          "label": "有标签时显示"
+        }
+      ]
+    },
+    {
+      "path": "CloseAllTabsButton.Bottom.start",
+      "label": "在边缘起始处显示关闭全部按钮",
+      "page": "appearance",
+      "group": "底部",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "CloseAllTabsButton.Bottom.end",
+      "label": "在边缘末端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "底部",
+      "type": "boolean",
+      "default": true
+    },
     {
       "path": "EnableTabbingByDefault",
       "label": "自动为新窗口显示标签",
@@ -95,18 +320,18 @@
       "label": "吸附或移动时为标签留出空间",
       "page": "behavior",
       "type": "select",
-      "default": "none",
+      "default": "windowtabs",
       "options": [
         {
           "value": "none",
           "label": "不留空间"
         },
         {
-          "value": "windowTabs",
+          "value": "windowtabs",
           "label": "仅 WindowTabs 吸附时"
         },
         {
-          "value": "windows",
+          "value": "all",
           "label": "WindowTabs 或 Windows 吸附时"
         }
       ]
@@ -176,7 +401,7 @@
       "label": "窗口吸附时标签对齐方式",
       "page": "behavior",
       "type": "select",
-      "default": "change",
+      "default": "nochange",
       "options": [
         {
           "value": "change",
@@ -185,6 +410,10 @@
         {
           "value": "nochange",
           "label": "保持不变"
+        },
+        {
+          "value": "always",
+          "label": "始终随吸附方向调整"
         }
       ]
     },
