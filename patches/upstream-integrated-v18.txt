@@ -410,7 +410,7 @@ index c4a0175..c5a6ef7 100755
      // Keep the single-instance mutex alive for the whole process lifetime;
      // if the GC collected it, its handle would close and release the mutex.
 diff --git a/WtProgram/Settings.fs b/WtProgram/Settings.fs
-index 24408dd..e1102d2 100755
+index 24408dd..cb773e6 100755
 --- a/WtProgram/Settings.fs
 +++ b/WtProgram/Settings.fs
 @@ -453,7 +453,7 @@ type Settings(isStandAlone) as this =
@@ -418,10 +418,19 @@ index 24408dd..e1102d2 100755
              let toSave =
                  if settingsUntrusted then settingsJson
 -                else RemovedSettings.remove settingsJson |> TabEdgeSettings.normalizeCloseAllForSave |> normalizeColorNames
-+                else RemovedSettings.remove settingsJson |> TabEdgeSettings.normalizeCloseAllForSave |> normalizeColorNames |> withLegacyColorNames
++                else RemovedSettings.remove settingsJson |> TabEdgeSettings.normalizeCloseAllForSave |> normalizeColorNames |> withForwardButtonColors |> withLegacyColorNames
              this.settingsString <- Some(toSave.ToString())
  
      member this.defaultTabAppearance =
+@@ -920,7 +920,7 @@ type Settings(isStandAlone) as this =
+                         version = settingsJson.getString("Version").def(String.Empty)
+                         tabAppearance =
+                             try
+-                                let appearanceObject = settingsJson.getObject("TabAppearance").def(JObject()) |> normalizeColorNames
++                                let appearanceObject = (withForwardButtonColors settingsJson).getObject("TabAppearance").def(JObject()) |> normalizeColorNames
+                                 // Legacy settings used one distance for both sides.
+                                 for leftKey, rightKey in ["tabIndentNormal", "tabIndentNormalRight"; "tabIndentFlipped", "tabIndentFlippedRight"] do
+                                     if isNull (appearanceObject.Property(rightKey)) then
 @@ -1063,6 +1063,16 @@ type Settings(isStandAlone) as this =
              this.settingsJson <- settingsJson
  
@@ -2081,13 +2090,35 @@ index 0000000..803ba46
 +  ]
 +}
 diff --git a/WtProgram/Shared/Json.fs b/WtProgram/Shared/Json.fs
-index 695799e..8ad6c77 100755
+index 695799e..e5e366f 100755
 --- a/WtProgram/Shared/Json.fs
 +++ b/WtProgram/Shared/Json.fs
-@@ -38,6 +38,29 @@ module JObjectHelper =
+@@ -38,6 +38,51 @@ module JObjectHelper =
              | _ -> ()
          result
  
++    // Old cores rebuild TabAppearance and discard unknown button fields. A
++    // root-level copy survives those writes and supplies missing colors on return.
++    let withForwardButtonColors (source: JObject) =
++        let result = source.DeepClone() :?> JObject
++        let objectAt key =
++            result.Properties()
++            |> Seq.tryFind(fun p -> String.Equals(p.Name,key,StringComparison.OrdinalIgnoreCase))
++            |> Option.bind(fun p -> match p.Value with :? JObject as o -> Some o | _ -> None)
++        let saved = defaultArg (objectAt "WindowTabsUtoolsButtonColors") (JObject())
++        match objectAt "TabAppearance" with
++        | Some appearance ->
++            for prefix in ["addTabButton"; "closeAllTabsButton"] do
++                for state in ["Normal"; "MouseOver"] do
++                    for kind in ["TabColor"; "TextColor"; "BorderColor"] do
++                        let key = prefix+state+kind
++                        if isNull appearance.[key] && not (isNull saved.[key]) then
++                            appearance.[key] <- saved.[key].DeepClone()
++                        if not (isNull appearance.[key]) then saved.[key] <- appearance.[key].DeepClone()
++            result.["WindowTabsUtoolsButtonColors"] <- saved
++        | None -> ()
++        result
++
 +    // Bundled-core rollback still needs the legacy color names. Keep aliases on
 +    // disk only; the current contract and UI expose the upstream Normal names.
 +    let rec withLegacyColorNames (source: JObject) =
