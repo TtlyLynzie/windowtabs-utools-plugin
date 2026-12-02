@@ -51,9 +51,7 @@ async function main() {
     const initial = await client.request("settingsSnapshot", {}, 8000);
     assert.equal(initial.contractVersion, 1);
     assert.deepEqual(Object.keys(initial.values).sort(), schema.fields.map(field => field.path).sort());
-    for (const key of ["SnapDetectionMode", "SnapButtonOnlyMargin", "CloseAllTabsButtonMode",
-      "TabEdgeTop.addTabButton", "CloseAllTabsButton.Top.show", "CloseAllTabsButton.Top.start",
-      "CloseAllTabsButton.Top.end"]) {
+    for (const key of ["SnapDetectionMode", "CloseAllTabsButtonMode", "TabEdgeTop.addTabButton", "CloseAllTabsButtonPosition"]) {
       const field = schema.fields.find(item => item.path === key);
       assert.ok(field, `New upstream setting is missing: ${key}`);
       const before = initial.values[key];
@@ -62,6 +60,17 @@ async function main() {
       assert.deepEqual(applied.values[key], value, `${key} must round-trip`);
       const reverted = await client.request("settingsApply", {changes:[{path:key,before:value,value:before}]}, 8000);
       assert.deepEqual(reverted.values[key], before, `${key} must restore`);
+    }
+    assert.equal(initial.presets.length, 39, "All upstream color presets must be exposed");
+    for (const field of schema.fields.filter(item => item.type === "color")) {
+      const before = initial.values[field.path];
+      assert.match(before, /^[0-9A-F]{6}$/i, `Effective color missing: ${field.path}`);
+      const value = before === "123456" ? "654321" : "123456";
+      const saved = await client.request("settingsApply", {changes:[{path:field.path,before,value}]}, 8000);
+      assert.equal(saved.values[field.path], value);
+      const reread = await client.request("settingsSnapshot");
+      assert.equal(reread.values[field.path], value);
+      await client.request("settingsApply", {changes:[{path:field.path,before:value,value:before}]}, 8000);
     }
     const target = schema.fields.find(field => field.path === "EnableDarkMode");
     const before = initial.values[target.path], changed = !before;
@@ -85,8 +94,8 @@ async function main() {
     const afterApps = await client.request("settingsSnapshot", {}, 8000);
     const theme = { name:"Runtime smoke theme" };
     for (const field of schema.fields.filter(field => field.type === "color")) {
-      const name = field.path.slice("TabAppearance.tab".length);
-      const key = name[0].toLowerCase() + name.slice(1);
+      const name = field.path.slice("TabAppearance.".length);
+      const key = name.startsWith("tab") ? name[3].toLowerCase()+name.slice(4) : name;
       theme[key] = (parseInt(initial.values[field.path], 16) | 0xff000000);
     }
     const themed = await client.request("themesUpdate", {items:[theme],revision:afterApps.revision}, 8000);

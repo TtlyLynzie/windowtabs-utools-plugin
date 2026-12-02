@@ -11,13 +11,13 @@ async function main() {
   const root = path.resolve(__dirname, "..");
   const oldBundle = process.env.WINDOWTABS_OLD_BUNDLE;
   assert.ok(oldBundle && fs.existsSync(path.join(oldBundle, "dist", "market", "helper", "current.json")),
-    "The verified 11.24 fixture must come from its pinned release commit");
+    "The legacy fixture must come from its pinned release commit");
   const oldMarket = path.join(oldBundle, "dist", "market");
   const newBundle = path.join(root, "helper");
   const oldManifest = JSON.parse(fs.readFileSync(path.join(oldMarket, "helper/current.json"), "utf8"));
   const newManifest = JSON.parse(fs.readFileSync(path.join(newBundle, "current.json"), "utf8"));
-  assert.equal(oldManifest.version, "ss_2026.11.24");
-  assert.equal(newManifest.version, "ss_2026.11.29");
+  assert.equal(oldManifest.version, process.env.WINDOWTABS_OLD_VERSION);
+  assert.equal(newManifest.version, JSON.parse(fs.readFileSync(path.join(root, "build/core-manifest.json"), "utf8")).coreTag);
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "wt-upgrade-rollback-"));
   const settingsPath = path.join(temporary, "WindowTabsSettings.json");
   const { PipeClient } = loadPreload(root);
@@ -54,30 +54,35 @@ async function main() {
   }
   try {
     let original;
+    const color = "123456";
     await run(oldMarket, oldManifest, "old", async client => {
       const snapshot = await client.request("settingsSnapshot");
       original = snapshot.values.HideInactiveTabs;
       const changed = !original;
       const saved = await client.request("settingsApply", {changes:[{path:"HideInactiveTabs",before:original,value:changed}]});
       assert.equal(saved.values.HideInactiveTabs, changed);
+      await client.request("settingsApply", {changes:[{path:"TabAppearance.tabInactiveTabColor",before:saved.values["TabAppearance.tabInactiveTabColor"],value:color}]});
     });
     await run(root, newManifest, "upgrade", async client => {
       const snapshot = await client.request("settingsSnapshot");
       assert.equal(snapshot.values.HideInactiveTabs, !original, "upgrade lost old settings");
       assert.equal(snapshot.values.SnapDetectionMode, "windowtabs", "new field migration failed");
-      const saved = await client.request("settingsApply", {changes:[{path:"SnapButtonOnlyMargin",before:snapshot.values.SnapButtonOnlyMargin,value:false}]});
-      assert.equal(saved.values.SnapButtonOnlyMargin, false);
+      assert.equal(snapshot.values["TabAppearance.tabNormalTabColor"], color, "legacy color migration failed");
+      const saved = await client.request("settingsApply", {changes:[{path:"CloseAllTabsButtonPosition",before:snapshot.values.CloseAllTabsButtonPosition,value:"bottomEnd"}]});
+      assert.equal(saved.values.CloseAllTabsButtonPosition, "bottomEnd");
     });
     await run(oldMarket, oldManifest, "rollback", async client => {
       const snapshot = await client.request("settingsSnapshot");
       assert.equal(snapshot.values.HideInactiveTabs, !original, "rollback could not read old setting");
+      assert.equal(snapshot.values["TabAppearance.tabInactiveTabColor"], color, "rollback lost legacy colors");
     });
     await run(root, newManifest, "reupgrade", async client => {
       const snapshot = await client.request("settingsSnapshot");
       assert.equal(snapshot.values.HideInactiveTabs, !original);
-      assert.equal(snapshot.values.SnapButtonOnlyMargin, false, "rollback lost new field");
+      assert.equal(snapshot.values.CloseAllTabsButtonPosition, "bottomEnd", "rollback lost new field");
+      assert.equal(snapshot.values["TabAppearance.tabNormalTabColor"], color);
     });
-    console.log("Real-core upgrade and rollback passed");
+    console.log(`Real-core upgrade and rollback passed: ${oldManifest.version} -> ${newManifest.version} -> ${oldManifest.version} -> ${newManifest.version}`);
   } finally { fs.rmSync(temporary, {recursive:true,force:true,maxRetries:5,retryDelay:200}); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

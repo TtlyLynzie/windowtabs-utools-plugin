@@ -63,7 +63,11 @@ jobs:
           $patch = Join-Path $env:GITHUB_WORKSPACE $manifest.patch
           if (-not (Test-Path $patch)) { throw "Patch file was not found: $patch" }
           git clone --depth 1 --branch "$tag" https://github.com/standard-software/WindowTabs.git WindowTabs-source
+          if ($LASTEXITCODE -ne 0) { throw 'Upstream clone failed.' }
+          git -C WindowTabs-source apply --check "$patch"
+          if ($LASTEXITCODE -ne 0) { throw 'Integration patch replay failed.' }
           git -C WindowTabs-source apply "$patch"
+          if ($LASTEXITCODE -ne 0) { throw 'Integration patch application failed.' }
 
       - name: Disable runtime updater
         shell: pwsh
@@ -146,6 +150,7 @@ jobs:
         shell: pwsh
         run: |
           node scripts/Smoke-TestClient.cjs . runtime-proof.json
+          if ($LASTEXITCODE -ne 0) { throw 'Runtime contract verification failed.' }
           $current = Get-Content helper\current.json -Raw | ConvertFrom-Json
           $current | Add-Member -NotePropertyName runtimeVerification -NotePropertyValue (Get-Content runtime-proof.json -Raw | ConvertFrom-Json)
           $current | ConvertTo-Json -Depth 8 | Set-Content helper\current.json -Encoding UTF8
@@ -154,13 +159,20 @@ jobs:
         timeout-minutes: 3
         shell: pwsh
         run: |
-          $fixture = Join-Path $env:RUNNER_TEMP 'windowtabs-legacy-fixture'
-          git fetch --depth 1 origin 0e757224a21cd7b799f0c070f728e0bda1a94016
-          if ($LASTEXITCODE -ne 0) { throw 'Could not fetch the verified 11.24 release commit.' }
-          git worktree add --detach $fixture 0e757224a21cd7b799f0c070f728e0bda1a94016
-          if ($LASTEXITCODE -ne 0) { throw 'Could not check out the verified 11.24 release commit.' }
-          $env:WINDOWTABS_OLD_BUNDLE = $fixture
-          node scripts/Test-UpgradeRollback.cjs
+          foreach ($release in @(
+            @{ version = 'ss_2026.11.24'; commit = '0e757224a21cd7b799f0c070f728e0bda1a94016' },
+            @{ version = 'ss_2026.11.29'; commit = '47ad3b72a71b5a9c1ee99063a44ad62bc3a3ac28' }
+          )) {
+            $fixture = Join-Path $env:RUNNER_TEMP "windowtabs-legacy-$($release.version)"
+            git fetch --depth 1 origin $release.commit
+            if ($LASTEXITCODE -ne 0) { throw 'Could not fetch the verified release commit.' }
+            git worktree add --detach $fixture $release.commit
+            if ($LASTEXITCODE -ne 0) { throw 'Could not check out the verified release commit.' }
+            $env:WINDOWTABS_OLD_BUNDLE = $fixture
+            $env:WINDOWTABS_OLD_VERSION = $release.version
+            node scripts/Test-UpgradeRollback.cjs
+            if ($LASTEXITCODE -ne 0) { throw "Upgrade/rollback failed for $($release.version)." }
+          }
 
       - name: Package verified marketplace directory
         shell: bash

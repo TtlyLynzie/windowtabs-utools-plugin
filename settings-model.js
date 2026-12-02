@@ -75,18 +75,22 @@
     const names={8:'Backspace',9:'Tab',13:'Enter',32:'空格',33:'Page Up',34:'Page Down',35:'End',36:'Home',37:'←',38:'↑',39:'→',40:'↓',45:'Insert',46:'Delete',188:',',190:'.',191:'/',186:';',222:"'",219:'[',221:']',220:'\\',189:'-',187:'=',192:'`'};
     return [...(flags&2?['Ctrl']:[]),...(flags&4?['Alt']:[]),...(flags&1?['Shift']:[]),vk>=112&&vk<=135?'F'+(vk-111):names[vk]||String.fromCharCode(vk)].join(' + ');
   }
+  function themeKey(field) {
+    return field.startsWith('tab') ? field[3].toLowerCase()+field.slice(4) : field;
+  }
   function themeFromValues(name,values) {
     const out={name};
-    for (const key of Object.keys(values).filter(k=>/^TabAppearance\.tab.*Color$/.test(k))) {
-      const field=key.split('.')[1].slice(3); const native=field[0].toLowerCase()+field.slice(1);
-      out[native]=(parseInt(values[key],16)|0xff000000);
-    }
+    for (const key of Object.keys(values).filter(k=>/^TabAppearance\..*Color$/.test(k)))
+      out[themeKey(key.split('.')[1])]=(parseInt(values[key],16)|0xff000000);
     return out;
   }
   function colorsFromTheme(theme) {
     const out={};
-    for (const [key,v] of Object.entries(theme)) if (/Color$/.test(key)&&Number.isInteger(v))
-      out['tab'+key[0].toUpperCase()+key.slice(1)]=(v>>>0).toString(16).padStart(8,'0').slice(-6).toUpperCase();
+    for (let [key,v] of Object.entries(theme)) if (/Color$/.test(key)&&Number.isInteger(v)) {
+      key=key.replace(/^inactive/,'normal');
+      const field=/^(addTabButton|closeAllTabsButton)/.test(key)?key:'tab'+key[0].toUpperCase()+key.slice(1);
+      out[field]=(v>>>0).toString(16).padStart(8,'0').slice(-6).toUpperCase();
+    }
     return out;
   }
   return {clone,equal,validate,Draft,keyCode,keyLabel,themeFromValues,colorsFromTheme};

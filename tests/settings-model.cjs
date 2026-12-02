@@ -37,3 +37,11 @@ const snap = () => ({ contractVersion: 1, values: structuredClone(values), revis
   assert.deepEqual(draft.base, original, "editing must not mutate before-values");
 }
 console.log("settings model tests passed");
+
+{
+  const theme = M.themeFromValues('Round trip', values);
+  const colors = M.colorsFromTheme(theme);
+  for (const f of schema.fields.filter(f=>f.type==='color'))
+    assert.equal(colors[f.path.split('.')[1]], values[f.path]);
+  assert.equal(M.colorsFromTheme({inactiveTabColor:0xff123456|0}).tabNormalTabColor,'123456');
+}

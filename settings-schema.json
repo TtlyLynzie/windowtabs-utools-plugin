@@ -1,6 +1,6 @@
 {
   "contractVersion": 1,
-  "upstream": "ss_2026.11.29",
+  "upstream": "ss_2026.12.03",
   "fields": [
     {
       "path": "SnapDetectionMode",
@@ -20,11 +20,49 @@
       ]
     },
     {
-      "path": "SnapButtonOnlyMargin",
-      "label": "仅为标签按钮留出空间",
+      "path": "CloseAllTabsButtonPosition",
+      "label": "关闭全部标签按钮的位置",
       "page": "behavior",
-      "type": "boolean",
-      "default": true
+      "type": "select",
+      "default": "topEnd",
+      "options": [
+        {
+          "value": "none",
+          "label": "隐藏"
+        },
+        {
+          "value": "topStart",
+          "label": "顶部起始处"
+        },
+        {
+          "value": "topEnd",
+          "label": "顶部末端"
+        },
+        {
+          "value": "leftStart",
+          "label": "左侧起始处"
+        },
+        {
+          "value": "leftEnd",
+          "label": "左侧末端"
+        },
+        {
+          "value": "rightStart",
+          "label": "右侧起始处"
+        },
+        {
+          "value": "rightEnd",
+          "label": "右侧末端"
+        },
+        {
+          "value": "bottomStart",
+          "label": "底部起始处"
+        },
+        {
+          "value": "bottomEnd",
+          "label": "底部末端"
+        }
+      ]
     },
     {
       "path": "CloseAllTabsButtonMode",
@@ -52,88 +90,12 @@
       "default": true
     },
     {
-      "path": "CloseAllTabsButton.Top.show",
-      "label": "关闭全部标签按钮的显示方式",
-      "page": "appearance",
-      "group": "顶部",
-      "type": "select",
-      "default": "tabs",
-      "options": [
-        {
-          "value": "hidden",
-          "label": "隐藏"
-        },
-        {
-          "value": "always",
-          "label": "始终显示"
-        },
-        {
-          "value": "tabs",
-          "label": "有标签时显示"
-        }
-      ]
-    },
-    {
-      "path": "CloseAllTabsButton.Top.start",
-      "label": "在边缘起始处显示关闭全部按钮",
-      "page": "appearance",
-      "group": "顶部",
-      "type": "boolean",
-      "default": false
-    },
-    {
-      "path": "CloseAllTabsButton.Top.end",
-      "label": "在边缘末端显示关闭全部按钮",
-      "page": "appearance",
-      "group": "顶部",
-      "type": "boolean",
-      "default": true
-    },
-    {
       "path": "TabEdgeLeft.addTabButton",
       "label": "显示添加标签按钮",
       "page": "appearance",
       "group": "左侧",
       "type": "boolean",
       "default": true
-    },
-    {
-      "path": "CloseAllTabsButton.Left.show",
-      "label": "关闭全部标签按钮的显示方式",
-      "page": "appearance",
-      "group": "左侧",
-      "type": "select",
-      "default": "hidden",
-      "options": [
-        {
-          "value": "hidden",
-          "label": "隐藏"
-        },
-        {
-          "value": "always",
-          "label": "始终显示"
-        },
-        {
-          "value": "tabs",
-          "label": "有标签时显示"
-        }
-      ]
-    },
-    {
-      "path": "CloseAllTabsButton.Left.start",
-      "label": "在边缘起始处显示关闭全部按钮",
-      "page": "appearance",
-      "group": "左侧",
-      "type": "boolean",
-      "default": true
-    },
-    {
-      "path": "CloseAllTabsButton.Left.end",
-      "label": "在边缘末端显示关闭全部按钮",
-      "page": "appearance",
-      "group": "左侧",
-      "type": "boolean",
-      "default": false
     },
     {
       "path": "TabEdgeRight.addTabButton",
@@ -144,84 +106,8 @@
       "default": true
     },
     {
-      "path": "CloseAllTabsButton.Right.show",
-      "label": "关闭全部标签按钮的显示方式",
-      "page": "appearance",
-      "group": "右侧",
-      "type": "select",
-      "default": "hidden",
-      "options": [
-        {
-          "value": "hidden",
-          "label": "隐藏"
-        },
-        {
-          "value": "always",
-          "label": "始终显示"
-        },
-        {
-          "value": "tabs",
-          "label": "有标签时显示"
-        }
-      ]
-    },
-    {
-      "path": "CloseAllTabsButton.Right.start",
-      "label": "在边缘起始处显示关闭全部按钮",
-      "page": "appearance",
-      "group": "右侧",
-      "type": "boolean",
-      "default": true
-    },
-    {
-      "path": "CloseAllTabsButton.Right.end",
-      "label": "在边缘末端显示关闭全部按钮",
-      "page": "appearance",
-      "group": "右侧",
-      "type": "boolean",
-      "default": false
-    },
-    {
       "path": "TabEdgeBottom.addTabButton",
       "label": "显示添加标签按钮",
-      "page": "appearance",
-      "group": "底部",
-      "type": "boolean",
-      "default": true
-    },
-    {
-      "path": "CloseAllTabsButton.Bottom.show",
-      "label": "关闭全部标签按钮的显示方式",
-      "page": "appearance",
-      "group": "底部",
-      "type": "select",
-      "default": "hidden",
-      "options": [
-        {
-          "value": "hidden",
-          "label": "隐藏"
-        },
-        {
-          "value": "always",
-          "label": "始终显示"
-        },
-        {
-          "value": "tabs",
-          "label": "有标签时显示"
-        }
-      ]
-    },
-    {
-      "path": "CloseAllTabsButton.Bottom.start",
-      "label": "在边缘起始处显示关闭全部按钮",
-      "page": "appearance",
-      "group": "底部",
-      "type": "boolean",
-      "default": false
-    },
-    {
-      "path": "CloseAllTabsButton.Bottom.end",
-      "label": "在边缘末端显示关闭全部按钮",
       "page": "appearance",
       "group": "底部",
       "type": "boolean",
@@ -1392,24 +1278,24 @@
       "group": "底部"
     },
     {
-      "path": "TabAppearance.tabInactiveTextColor",
-      "label": "未选中 · 文字",
+      "path": "TabAppearance.tabNormalTextColor",
+      "label": "普通 · 文字",
       "page": "colors",
       "type": "color",
       "default": "808080",
       "group": "未选中"
     },
     {
-      "path": "TabAppearance.tabInactiveTabColor",
-      "label": "未选中 · 背景",
+      "path": "TabAppearance.tabNormalTabColor",
+      "label": "普通 · 背景",
       "page": "colors",
       "type": "color",
       "default": "808080",
       "group": "未选中"
     },
     {
-      "path": "TabAppearance.tabInactiveBorderColor",
-      "label": "未选中 · 边框",
+      "path": "TabAppearance.tabNormalBorderColor",
+      "label": "普通 · 边框",
       "page": "colors",
       "type": "color",
       "default": "808080",
@@ -1648,6 +1534,102 @@
       "default": [
         "Top"
       ]
+    },
+    {
+      "path": "TabAppearance.addTabButtonNormalTabColor",
+      "label": "添加标签按钮 · 普通 · 背景色",
+      "page": "colors",
+      "group": "添加标签按钮 · 普通",
+      "type": "color",
+      "default": "EDF3FA"
+    },
+    {
+      "path": "TabAppearance.addTabButtonNormalTextColor",
+      "label": "添加标签按钮 · 普通 · 文字色",
+      "page": "colors",
+      "group": "添加标签按钮 · 普通",
+      "type": "color",
+      "default": "3A70B1"
+    },
+    {
+      "path": "TabAppearance.addTabButtonNormalBorderColor",
+      "label": "添加标签按钮 · 普通 · 边框色",
+      "page": "colors",
+      "group": "添加标签按钮 · 普通",
+      "type": "color",
+      "default": "C6D7EB"
+    },
+    {
+      "path": "TabAppearance.addTabButtonMouseOverTabColor",
+      "label": "添加标签按钮 · 鼠标停留 · 背景色",
+      "page": "colors",
+      "group": "添加标签按钮 · 鼠标停留",
+      "type": "color",
+      "default": "3A70B1"
+    },
+    {
+      "path": "TabAppearance.addTabButtonMouseOverTextColor",
+      "label": "添加标签按钮 · 鼠标停留 · 文字色",
+      "page": "colors",
+      "group": "添加标签按钮 · 鼠标停留",
+      "type": "color",
+      "default": "FFFFFF"
+    },
+    {
+      "path": "TabAppearance.addTabButtonMouseOverBorderColor",
+      "label": "添加标签按钮 · 鼠标停留 · 边框色",
+      "page": "colors",
+      "group": "添加标签按钮 · 鼠标停留",
+      "type": "color",
+      "default": "3A70B1"
+    },
+    {
+      "path": "TabAppearance.closeAllTabsButtonNormalTabColor",
+      "label": "关闭全部标签按钮 · 普通 · 背景色",
+      "page": "colors",
+      "group": "关闭全部标签按钮 · 普通",
+      "type": "color",
+      "default": "EDF3FA"
+    },
+    {
+      "path": "TabAppearance.closeAllTabsButtonNormalTextColor",
+      "label": "关闭全部标签按钮 · 普通 · 文字色",
+      "page": "colors",
+      "group": "关闭全部标签按钮 · 普通",
+      "type": "color",
+      "default": "737F8F"
+    },
+    {
+      "path": "TabAppearance.closeAllTabsButtonNormalBorderColor",
+      "label": "关闭全部标签按钮 · 普通 · 边框色",
+      "page": "colors",
+      "group": "关闭全部标签按钮 · 普通",
+      "type": "color",
+      "default": "C6D7EB"
+    },
+    {
+      "path": "TabAppearance.closeAllTabsButtonMouseOverTabColor",
+      "label": "关闭全部标签按钮 · 鼠标停留 · 背景色",
+      "page": "colors",
+      "group": "关闭全部标签按钮 · 鼠标停留",
+      "type": "color",
+      "default": "D74444"
+    },
+    {
+      "path": "TabAppearance.closeAllTabsButtonMouseOverTextColor",
+      "label": "关闭全部标签按钮 · 鼠标停留 · 文字色",
+      "page": "colors",
+      "group": "关闭全部标签按钮 · 鼠标停留",
+      "type": "color",
+      "default": "FFFFFF"
+    },
+    {
+      "path": "TabAppearance.closeAllTabsButtonMouseOverBorderColor",
+      "label": "关闭全部标签按钮 · 鼠标停留 · 边框色",
+      "page": "colors",
+      "group": "关闭全部标签按钮 · 鼠标停留",
+      "type": "color",
+      "default": "D74444"
     }
   ]
 }

@@ -1,9 +1,9 @@
 diff --git a/WtProgram/IntegratedSettings.fs b/WtProgram/IntegratedSettings.fs
 new file mode 100644
-index 0000000..7558e7e
+index 0000000..bd8bdc1
 --- /dev/null
 +++ b/WtProgram/IntegratedSettings.fs
-@@ -0,0 +1,328 @@
+@@ -0,0 +1,339 @@
 +namespace Bemo
 +
 +open System
@@ -119,12 +119,24 @@ index 0000000..7558e7e
 +        let workspace = lazy (let m = WorkspaceModel() in m.init(); m)
 +        let mutable jobId = ""
 +        let presets() =
-+            let p = Services.program
-+            let values = ["浅蓝",p.defaultTabAppearanceInfo; "浅灰",p.lightMonoTabAppearanceInfo;
-+                          "深色",p.darkModeTabAppearanceInfo; "深蓝",p.darkModeBlueTabAppearanceInfo;
-+                          "深灰一",p.darkMonoTabAppearanceInfo; "深灰二",p.darkMono2TabAppearanceInfo;
-+                          "深灰三",p.darkMono3TabAppearanceInfo; "夜色",p.nightHorizonTabAppearanceInfo; "暗红边框",p.darkRedFrameTabAppearanceInfo]
-+            JArray(values |> List.map(fun (name,colors) -> obj ["name",box name;"colors",box (appearance colors)] :> JToken) |> List.toArray)
++            JArray(TabColorThemes.names |> List.map(fun name ->
++                obj ["name",box name;"colors",box (appearance (TabColorThemes.apply name Services.program.defaultTabAppearanceInfo))] :> JToken) |> List.toArray)
++        let themeKey (path: string) =
++            let name = path.Substring(14)
++            if name.StartsWith("tab") then
++                let key = name.Substring(3)
++                key.Substring(0,1).ToLowerInvariant()+key.Substring(1)
++            else name
++        let normalizeTheme (theme: JObject) =
++            let result = normalizeColorNames theme
++            let buttonDefaults = TabColorThemes.fallbackButtons (fun key ->
++                let t = at result (themeKey ("TabAppearance."+key))
++                if t.Type = JTokenType.Integer then (int t) &&& 0xFFFFFF else 0)
++            for key,rgb in buttonDefaults do
++                if (at result key).Type = JTokenType.Null then result.[key] <- token (Color.FromArgb(255,Color.FromArgb(rgb)).ToArgb())
++            result
++        let normalizedThemes (items: JArray) =
++            JArray(items |> Seq.map(fun t -> normalizeTheme (t :?> JObject) :> JToken) |> Seq.toArray)
 +        let ensureTrusted() = if not Services.settings.trusted then fail "SETTINGS_UNTRUSTED" "Settings could not be loaded safely."
 +        let values() =
 +            let root = Services.settings.root
@@ -137,7 +149,7 @@ index 0000000..7558e7e
 +                    if path = "RunAtStartup" then token (Services.settings.getValue("runAtStartup"))
 +                    elif path.StartsWith("TabAppearance.") then at a (path.Substring(14))
 +                    elif path.StartsWith("HotKeys.") then token (Services.program.getHotKey(path.Substring(8)))
-+                    elif path.StartsWith("TabEdge") || path.StartsWith("CloseAllTabsButton.") then
++                    elif path.StartsWith("TabEdge") then
 +                        if raw.Type <> JTokenType.Null then raw else f.["default"].DeepClone()
 +                    elif not (isNull f.["inherit"]) && bool f.["inherit"] then raw
 +                    elif path = "TabEdges" then
@@ -150,7 +162,7 @@ index 0000000..7558e7e
 +        let snapshot() =
 +            ensureTrusted()
 +            obj ["contractVersion",box 1; "values",box (values()); "presets",box (presets());
-+                 "customThemes",box (match at Services.settings.root "CustomColorThemes" with :? JArray as a -> a | _ -> JArray());
++                 "customThemes",box (match at Services.settings.root "CustomColorThemes" with :? JArray as a -> normalizedThemes a | _ -> JArray());
 +                 "revision",box (revision (Services.settings.root)); "disabled",box Services.program.isDisabled]
 +        let commit root =
 +            ensureTrusted()
@@ -193,8 +205,7 @@ index 0000000..7558e7e
 +            for t in themes do
 +                if str t.["name"] = "" || (str t.["name"]).Length > 80 then fail "INVALID_SETTING" "Invalid theme name."
 +                for f in fields() |> Array.filter(fun f -> str f.["type"] = "color") do
-+                    let name = (str f.["path"]).Substring(17)
-+                    let key = name.Substring(0,1).ToLowerInvariant()+name.Substring(1)
++                    let key = themeKey (str f.["path"])
 +                    if isNull t.[key] || t.[key].Type <> JTokenType.Integer then fail "INVALID_SETTING" "Theme is missing a color."
 +                    let n = t.[key].Value<int64>()
 +                    if n < -2147483648L || n > 2147483647L then fail "INVALID_SETTING" "Invalid theme color."
@@ -240,7 +251,7 @@ index 0000000..7558e7e
 +                snapshot()
 +            | "themesUpdate" ->
 +                checkRevision p
-+                let themes = p.["items"] :?> JArray
++                let themes = normalizedThemes (p.["items"] :?> JArray)
 +                validateThemes themes
 +                let root = Services.settings.root
 +                put root "CustomColorThemes" themes
@@ -333,7 +344,7 @@ index 0000000..7558e7e
 +                           "workspaces";"workspaceCapture";"workspaceUpdate";"workspaceRestore";"workspaceRestoreStatus";"storageInfo";"storageTransfer"]
 +            if List.contains methodName methods then Some(owner.invoke(fun () -> handle methodName parameters)) else None
 diff --git a/WtProgram/Program.fs b/WtProgram/Program.fs
-index 1d0bb43..10402d5 100755
+index c4a0175..c5a6ef7 100755
 --- a/WtProgram/Program.fs
 +++ b/WtProgram/Program.fs
 @@ -4375,7 +4375,7 @@ type Program() as this =
@@ -399,10 +410,19 @@ index 1d0bb43..10402d5 100755
      // Keep the single-instance mutex alive for the whole process lifetime;
      // if the GC collected it, its handle would close and release the mutex.
 diff --git a/WtProgram/Settings.fs b/WtProgram/Settings.fs
-index 22a0ee4..f521158 100755
+index 24408dd..e1102d2 100755
 --- a/WtProgram/Settings.fs
 +++ b/WtProgram/Settings.fs
-@@ -952,6 +952,16 @@ type Settings(isStandAlone) as this =
+@@ -453,7 +453,7 @@ type Settings(isStandAlone) as this =
+             // Keep the existing refusal path unchanged for untrusted settings.
+             let toSave =
+                 if settingsUntrusted then settingsJson
+-                else RemovedSettings.remove settingsJson |> TabEdgeSettings.normalizeCloseAllForSave |> normalizeColorNames
++                else RemovedSettings.remove settingsJson |> TabEdgeSettings.normalizeCloseAllForSave |> normalizeColorNames |> withLegacyColorNames
+             this.settingsString <- Some(toSave.ToString())
+ 
+     member this.defaultTabAppearance =
+@@ -1063,6 +1063,16 @@ type Settings(isStandAlone) as this =
              this.settingsJson <- settingsJson
  
      interface ISettings with
@@ -421,13 +441,13 @@ index 22a0ee4..f521158 100755
              let appData, exe = PortableSettings.appDataPath(), PortableSettings.exePath()
 diff --git a/WtProgram/SettingsSchema.json b/WtProgram/SettingsSchema.json
 new file mode 100644
-index 0000000..10fc8c3
+index 0000000..79c92a1
 --- /dev/null
 +++ b/WtProgram/SettingsSchema.json
-@@ -0,0 +1,1653 @@
+@@ -0,0 +1,1635 @@
 +{
 +  "contractVersion": 1,
-+  "upstream": "ss_2026.11.29",
++  "upstream": "ss_2026.12.03",
 +  "fields": [
 +    {
 +      "path": "SnapDetectionMode",
@@ -447,11 +467,49 @@ index 0000000..10fc8c3
 +      ]
 +    },
 +    {
-+      "path": "SnapButtonOnlyMargin",
-+      "label": "仅为标签按钮留出空间",
++      "path": "CloseAllTabsButtonPosition",
++      "label": "关闭全部标签按钮的位置",
 +      "page": "behavior",
-+      "type": "boolean",
-+      "default": true
++      "type": "select",
++      "default": "topEnd",
++      "options": [
++        {
++          "value": "none",
++          "label": "隐藏"
++        },
++        {
++          "value": "topStart",
++          "label": "顶部起始处"
++        },
++        {
++          "value": "topEnd",
++          "label": "顶部末端"
++        },
++        {
++          "value": "leftStart",
++          "label": "左侧起始处"
++        },
++        {
++          "value": "leftEnd",
++          "label": "左侧末端"
++        },
++        {
++          "value": "rightStart",
++          "label": "右侧起始处"
++        },
++        {
++          "value": "rightEnd",
++          "label": "右侧末端"
++        },
++        {
++          "value": "bottomStart",
++          "label": "底部起始处"
++        },
++        {
++          "value": "bottomEnd",
++          "label": "底部末端"
++        }
++      ]
 +    },
 +    {
 +      "path": "CloseAllTabsButtonMode",
@@ -479,88 +537,12 @@ index 0000000..10fc8c3
 +      "default": true
 +    },
 +    {
-+      "path": "CloseAllTabsButton.Top.show",
-+      "label": "关闭全部标签按钮的显示方式",
-+      "page": "appearance",
-+      "group": "顶部",
-+      "type": "select",
-+      "default": "tabs",
-+      "options": [
-+        {
-+          "value": "hidden",
-+          "label": "隐藏"
-+        },
-+        {
-+          "value": "always",
-+          "label": "始终显示"
-+        },
-+        {
-+          "value": "tabs",
-+          "label": "有标签时显示"
-+        }
-+      ]
-+    },
-+    {
-+      "path": "CloseAllTabsButton.Top.start",
-+      "label": "在边缘起始处显示关闭全部按钮",
-+      "page": "appearance",
-+      "group": "顶部",
-+      "type": "boolean",
-+      "default": false
-+    },
-+    {
-+      "path": "CloseAllTabsButton.Top.end",
-+      "label": "在边缘末端显示关闭全部按钮",
-+      "page": "appearance",
-+      "group": "顶部",
-+      "type": "boolean",
-+      "default": true
-+    },
-+    {
 +      "path": "TabEdgeLeft.addTabButton",
 +      "label": "显示添加标签按钮",
 +      "page": "appearance",
 +      "group": "左侧",
 +      "type": "boolean",
 +      "default": true
-+    },
-+    {
-+      "path": "CloseAllTabsButton.Left.show",
-+      "label": "关闭全部标签按钮的显示方式",
-+      "page": "appearance",
-+      "group": "左侧",
-+      "type": "select",
-+      "default": "hidden",
-+      "options": [
-+        {
-+          "value": "hidden",
-+          "label": "隐藏"
-+        },
-+        {
-+          "value": "always",
-+          "label": "始终显示"
-+        },
-+        {
-+          "value": "tabs",
-+          "label": "有标签时显示"
-+        }
-+      ]
-+    },
-+    {
-+      "path": "CloseAllTabsButton.Left.start",
-+      "label": "在边缘起始处显示关闭全部按钮",
-+      "page": "appearance",
-+      "group": "左侧",
-+      "type": "boolean",
-+      "default": true
-+    },
-+    {
-+      "path": "CloseAllTabsButton.Left.end",
-+      "label": "在边缘末端显示关闭全部按钮",
-+      "page": "appearance",
-+      "group": "左侧",
-+      "type": "boolean",
-+      "default": false
 +    },
 +    {
 +      "path": "TabEdgeRight.addTabButton",
@@ -571,84 +553,8 @@ index 0000000..10fc8c3
 +      "default": true
 +    },
 +    {
-+      "path": "CloseAllTabsButton.Right.show",
-+      "label": "关闭全部标签按钮的显示方式",
-+      "page": "appearance",
-+      "group": "右侧",
-+      "type": "select",
-+      "default": "hidden",
-+      "options": [
-+        {
-+          "value": "hidden",
-+          "label": "隐藏"
-+        },
-+        {
-+          "value": "always",
-+          "label": "始终显示"
-+        },
-+        {
-+          "value": "tabs",
-+          "label": "有标签时显示"
-+        }
-+      ]
-+    },
-+    {
-+      "path": "CloseAllTabsButton.Right.start",
-+      "label": "在边缘起始处显示关闭全部按钮",
-+      "page": "appearance",
-+      "group": "右侧",
-+      "type": "boolean",
-+      "default": true
-+    },
-+    {
-+      "path": "CloseAllTabsButton.Right.end",
-+      "label": "在边缘末端显示关闭全部按钮",
-+      "page": "appearance",
-+      "group": "右侧",
-+      "type": "boolean",
-+      "default": false
-+    },
-+    {
 +      "path": "TabEdgeBottom.addTabButton",
 +      "label": "显示添加标签按钮",
-+      "page": "appearance",
-+      "group": "底部",
-+      "type": "boolean",
-+      "default": true
-+    },
-+    {
-+      "path": "CloseAllTabsButton.Bottom.show",
-+      "label": "关闭全部标签按钮的显示方式",
-+      "page": "appearance",
-+      "group": "底部",
-+      "type": "select",
-+      "default": "hidden",
-+      "options": [
-+        {
-+          "value": "hidden",
-+          "label": "隐藏"
-+        },
-+        {
-+          "value": "always",
-+          "label": "始终显示"
-+        },
-+        {
-+          "value": "tabs",
-+          "label": "有标签时显示"
-+        }
-+      ]
-+    },
-+    {
-+      "path": "CloseAllTabsButton.Bottom.start",
-+      "label": "在边缘起始处显示关闭全部按钮",
-+      "page": "appearance",
-+      "group": "底部",
-+      "type": "boolean",
-+      "default": false
-+    },
-+    {
-+      "path": "CloseAllTabsButton.Bottom.end",
-+      "label": "在边缘末端显示关闭全部按钮",
 +      "page": "appearance",
 +      "group": "底部",
 +      "type": "boolean",
@@ -1819,24 +1725,24 @@ index 0000000..10fc8c3
 +      "group": "底部"
 +    },
 +    {
-+      "path": "TabAppearance.tabInactiveTextColor",
-+      "label": "未选中 · 文字",
++      "path": "TabAppearance.tabNormalTextColor",
++      "label": "普通 · 文字",
 +      "page": "colors",
 +      "type": "color",
 +      "default": "808080",
 +      "group": "未选中"
 +    },
 +    {
-+      "path": "TabAppearance.tabInactiveTabColor",
-+      "label": "未选中 · 背景",
++      "path": "TabAppearance.tabNormalTabColor",
++      "label": "普通 · 背景",
 +      "page": "colors",
 +      "type": "color",
 +      "default": "808080",
 +      "group": "未选中"
 +    },
 +    {
-+      "path": "TabAppearance.tabInactiveBorderColor",
-+      "label": "未选中 · 边框",
++      "path": "TabAppearance.tabNormalBorderColor",
++      "label": "普通 · 边框",
 +      "page": "colors",
 +      "type": "color",
 +      "default": "808080",
@@ -2075,9 +1981,139 @@ index 0000000..10fc8c3
 +      "default": [
 +        "Top"
 +      ]
++    },
++    {
++      "path": "TabAppearance.addTabButtonNormalTabColor",
++      "label": "添加标签按钮 · 普通 · 背景色",
++      "page": "colors",
++      "group": "添加标签按钮 · 普通",
++      "type": "color",
++      "default": "EDF3FA"
++    },
++    {
++      "path": "TabAppearance.addTabButtonNormalTextColor",
++      "label": "添加标签按钮 · 普通 · 文字色",
++      "page": "colors",
++      "group": "添加标签按钮 · 普通",
++      "type": "color",
++      "default": "3A70B1"
++    },
++    {
++      "path": "TabAppearance.addTabButtonNormalBorderColor",
++      "label": "添加标签按钮 · 普通 · 边框色",
++      "page": "colors",
++      "group": "添加标签按钮 · 普通",
++      "type": "color",
++      "default": "C6D7EB"
++    },
++    {
++      "path": "TabAppearance.addTabButtonMouseOverTabColor",
++      "label": "添加标签按钮 · 鼠标停留 · 背景色",
++      "page": "colors",
++      "group": "添加标签按钮 · 鼠标停留",
++      "type": "color",
++      "default": "3A70B1"
++    },
++    {
++      "path": "TabAppearance.addTabButtonMouseOverTextColor",
++      "label": "添加标签按钮 · 鼠标停留 · 文字色",
++      "page": "colors",
++      "group": "添加标签按钮 · 鼠标停留",
++      "type": "color",
++      "default": "FFFFFF"
++    },
++    {
++      "path": "TabAppearance.addTabButtonMouseOverBorderColor",
++      "label": "添加标签按钮 · 鼠标停留 · 边框色",
++      "page": "colors",
++      "group": "添加标签按钮 · 鼠标停留",
++      "type": "color",
++      "default": "3A70B1"
++    },
++    {
++      "path": "TabAppearance.closeAllTabsButtonNormalTabColor",
++      "label": "关闭全部标签按钮 · 普通 · 背景色",
++      "page": "colors",
++      "group": "关闭全部标签按钮 · 普通",
++      "type": "color",
++      "default": "EDF3FA"
++    },
++    {
++      "path": "TabAppearance.closeAllTabsButtonNormalTextColor",
++      "label": "关闭全部标签按钮 · 普通 · 文字色",
++      "page": "colors",
++      "group": "关闭全部标签按钮 · 普通",
++      "type": "color",
++      "default": "737F8F"
++    },
++    {
++      "path": "TabAppearance.closeAllTabsButtonNormalBorderColor",
++      "label": "关闭全部标签按钮 · 普通 · 边框色",
++      "page": "colors",
++      "group": "关闭全部标签按钮 · 普通",
++      "type": "color",
++      "default": "C6D7EB"
++    },
++    {
++      "path": "TabAppearance.closeAllTabsButtonMouseOverTabColor",
++      "label": "关闭全部标签按钮 · 鼠标停留 · 背景色",
++      "page": "colors",
++      "group": "关闭全部标签按钮 · 鼠标停留",
++      "type": "color",
++      "default": "D74444"
++    },
++    {
++      "path": "TabAppearance.closeAllTabsButtonMouseOverTextColor",
++      "label": "关闭全部标签按钮 · 鼠标停留 · 文字色",
++      "page": "colors",
++      "group": "关闭全部标签按钮 · 鼠标停留",
++      "type": "color",
++      "default": "FFFFFF"
++    },
++    {
++      "path": "TabAppearance.closeAllTabsButtonMouseOverBorderColor",
++      "label": "关闭全部标签按钮 · 鼠标停留 · 边框色",
++      "page": "colors",
++      "group": "关闭全部标签按钮 · 鼠标停留",
++      "type": "color",
++      "default": "D74444"
 +    }
 +  ]
 +}
+diff --git a/WtProgram/Shared/Json.fs b/WtProgram/Shared/Json.fs
+index 695799e..8ad6c77 100755
+--- a/WtProgram/Shared/Json.fs
++++ b/WtProgram/Shared/Json.fs
+@@ -38,6 +38,29 @@ module JObjectHelper =
+             | _ -> ()
+         result
+ 
++    // Bundled-core rollback still needs the legacy color names. Keep aliases on
++    // disk only; the current contract and UI expose the upstream Normal names.
++    let rec withLegacyColorNames (source: JObject) =
++        let result = source.DeepClone() :?> JObject
++        for prefix in [""; "tab"; "addTabButton"; "closeAllTabsButton"] do
++            for suffix in ["TabColor"; "TextColor"; "BorderColor"] do
++                let current = prefix + (if prefix = "" then "normal" else "Normal") + suffix
++                let legacy = prefix + (if prefix = "" then "inactive" else "Inactive") + suffix
++                let value = result.Properties() |> Seq.tryFind(fun p -> String.Equals(p.Name,current,StringComparison.OrdinalIgnoreCase))
++                match value with
++                | Some p -> result.[legacy] <- p.Value.DeepClone()
++                | None -> ()
++        for property in result.Properties() |> Seq.toList do
++            match property.Name.ToLowerInvariant(), property.Value with
++            | ("tabappearance" | "savedcustomcolors"), (:? JObject as item) -> property.Value <- withLegacyColorNames item
++            | "customcolorthemes", (:? JArray as items) ->
++                for i in 0 .. items.Count - 1 do
++                    match items.[i] with
++                    | :? JObject as item -> items.[i] <- withLegacyColorNames item
++                    | _ -> ()
++            | _ -> ()
++        result
++
+     type JObject with
+         member this.items = List2(this:>IDictionary<_,_>).map(fun pair -> pair.Key,pair.Value)
+         member this.getValueCI(key:string) : JToken option =
 diff --git a/WtProgram/Shared/PortableSettings.fs b/WtProgram/Shared/PortableSettings.fs
 index 1fa9049..da6a6c8 100644
 --- a/WtProgram/Shared/PortableSettings.fs
@@ -2098,10 +2134,10 @@ index 1fa9049..da6a6c8 100644
      let legacyPath (appData: string) = Path.ChangeExtension(appData, ".txt")
  
 diff --git a/WtProgram/Shared/ProgramTypes.fs b/WtProgram/Shared/ProgramTypes.fs
-index bea84cb..1a3739a 100755
+index 96e0fc6..e54616b 100755
 --- a/WtProgram/Shared/ProgramTypes.fs
 +++ b/WtProgram/Shared/ProgramTypes.fs
-@@ -74,6 +74,8 @@ type ILicenseManager =
+@@ -73,6 +73,8 @@ type ILicenseManager =
  
  type ISettings =
      abstract member activePath : string
@@ -2125,7 +2161,7 @@ index f1427f8..35c1b58 100644
  
 diff --git a/WtProgram/WindowTabsIpc.fs b/WtProgram/WindowTabsIpc.fs
 new file mode 100644
-index 0000000..232f5c1
+index 0000000..b4e68f3
 --- /dev/null
 +++ b/WtProgram/WindowTabsIpc.fs
 @@ -0,0 +1,301 @@
@@ -2185,8 +2221,8 @@ index 0000000..232f5c1
 +           "TabVerticalDirection"; "HideTabsWhenDownByDefault"
 +           "HideTabsDelayMilliseconds"; "HideTabsOnFullscreen"
 +           "HideTabsWhileMoving"; "LockWindowPosition"; "SnapTabHeightMargin"; "SnapTabMarginDelayMilliseconds"
-+           "ChangeTabPositionOnSnap"; "SnapDetectionMode"; "SnapButtonOnlyMargin"
-+           "CloseAllTabsButton"; "CloseAllTabsButtonMode"; "SnapOnDragDetach"; "TabAppearance"
++           "ChangeTabPositionOnSnap"; "SnapDetectionMode"
++           "CloseAllTabsButtonPosition"; "CloseAllTabsButtonMode"; "SnapOnDragDetach"; "TabAppearance"
 +           "IsDisabled"; "EnableDarkMode" |]
 +
 +    let private makeObject (properties: JProperty array) = JObject(properties)
@@ -2476,10 +2512,10 @@ index 198c3b4..d67393c 100755
                      let placement : OSWindowPlacement = groupInfo?placement
                      let steps = ResizeArray<(exn option -> unit) -> unit>()
 diff --git a/WtProgram/WtProgram.fsproj b/WtProgram/WtProgram.fsproj
-index 0a80ebc..26debb7 100755
+index b14478f..2e74266 100755
 --- a/WtProgram/WtProgram.fsproj
 +++ b/WtProgram/WtProgram.fsproj
-@@ -262,6 +262,9 @@ if $(ConfigurationName) == Release (
+@@ -265,6 +265,9 @@ if $(ConfigurationName) == Release (
      <Compile Include="ManagerViewService/SettingsBenchmark.fs">
        <Link>SettingsBenchmark.fs</Link>
      </Compile>
@@ -2489,7 +2525,7 @@ index 0a80ebc..26debb7 100755
      <Compile Include="Program.fs" />
      <EmbeddedResource Include="Resources\Bemo.ico" />
      <EmbeddedResource Include="Resources\workspace.png" />
-@@ -310,6 +313,7 @@ if $(ConfigurationName) == Release (
+@@ -313,6 +316,7 @@ if $(ConfigurationName) == Release (
        <HintPath>..\Newtonsoft.Json.dll</HintPath>
      </Reference>
      <Reference Include="System" />

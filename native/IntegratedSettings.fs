@@ -113,12 +113,24 @@ module IntegratedSettings =
         let workspace = lazy (let m = WorkspaceModel() in m.init(); m)
         let mutable jobId = ""
         let presets() =
-            let p = Services.program
-            let values = ["浅蓝",p.defaultTabAppearanceInfo; "浅灰",p.lightMonoTabAppearanceInfo;
-                          "深色",p.darkModeTabAppearanceInfo; "深蓝",p.darkModeBlueTabAppearanceInfo;
-                          "深灰一",p.darkMonoTabAppearanceInfo; "深灰二",p.darkMono2TabAppearanceInfo;
-                          "深灰三",p.darkMono3TabAppearanceInfo; "夜色",p.nightHorizonTabAppearanceInfo; "暗红边框",p.darkRedFrameTabAppearanceInfo]
-            JArray(values |> List.map(fun (name,colors) -> obj ["name",box name;"colors",box (appearance colors)] :> JToken) |> List.toArray)
+            JArray(TabColorThemes.names |> List.map(fun name ->
+                obj ["name",box name;"colors",box (appearance (TabColorThemes.apply name Services.program.defaultTabAppearanceInfo))] :> JToken) |> List.toArray)
+        let themeKey (path: string) =
+            let name = path.Substring(14)
+            if name.StartsWith("tab") then
+                let key = name.Substring(3)
+                key.Substring(0,1).ToLowerInvariant()+key.Substring(1)
+            else name
+        let normalizeTheme (theme: JObject) =
+            let result = normalizeColorNames theme
+            let buttonDefaults = TabColorThemes.fallbackButtons (fun key ->
+                let t = at result (themeKey ("TabAppearance."+key))
+                if t.Type = JTokenType.Integer then (int t) &&& 0xFFFFFF else 0)
+            for key,rgb in buttonDefaults do
+                if (at result key).Type = JTokenType.Null then result.[key] <- token (Color.FromArgb(255,Color.FromArgb(rgb)).ToArgb())
+            result
+        let normalizedThemes (items: JArray) =
+            JArray(items |> Seq.map(fun t -> normalizeTheme (t :?> JObject) :> JToken) |> Seq.toArray)
         let ensureTrusted() = if not Services.settings.trusted then fail "SETTINGS_UNTRUSTED" "Settings could not be loaded safely."
         let values() =
             let root = Services.settings.root
@@ -131,7 +143,7 @@ module IntegratedSettings =
                     if path = "RunAtStartup" then token (Services.settings.getValue("runAtStartup"))
                     elif path.StartsWith("TabAppearance.") then at a (path.Substring(14))
                     elif path.StartsWith("HotKeys.") then token (Services.program.getHotKey(path.Substring(8)))
-                    elif path.StartsWith("TabEdge") || path.StartsWith("CloseAllTabsButton.") then
+                    elif path.StartsWith("TabEdge") then
                         if raw.Type <> JTokenType.Null then raw else f.["default"].DeepClone()
                     elif not (isNull f.["inherit"]) && bool f.["inherit"] then raw
                     elif path = "TabEdges" then
@@ -144,7 +156,7 @@ module IntegratedSettings =
         let snapshot() =
             ensureTrusted()
             obj ["contractVersion",box 1; "values",box (values()); "presets",box (presets());
-                 "customThemes",box (match at Services.settings.root "CustomColorThemes" with :? JArray as a -> a | _ -> JArray());
+                 "customThemes",box (match at Services.settings.root "CustomColorThemes" with :? JArray as a -> normalizedThemes a | _ -> JArray());
                  "revision",box (revision (Services.settings.root)); "disabled",box Services.program.isDisabled]
         let commit root =
             ensureTrusted()
@@ -187,8 +199,7 @@ module IntegratedSettings =
             for t in themes do
                 if str t.["name"] = "" || (str t.["name"]).Length > 80 then fail "INVALID_SETTING" "Invalid theme name."
                 for f in fields() |> Array.filter(fun f -> str f.["type"] = "color") do
-                    let name = (str f.["path"]).Substring(17)
-                    let key = name.Substring(0,1).ToLowerInvariant()+name.Substring(1)
+                    let key = themeKey (str f.["path"])
                     if isNull t.[key] || t.[key].Type <> JTokenType.Integer then fail "INVALID_SETTING" "Theme is missing a color."
                     let n = t.[key].Value<int64>()
                     if n < -2147483648L || n > 2147483647L then fail "INVALID_SETTING" "Invalid theme color."
@@ -234,7 +245,7 @@ module IntegratedSettings =
                 snapshot()
             | "themesUpdate" ->
                 checkRevision p
-                let themes = p.["items"] :?> JArray
+                let themes = normalizedThemes (p.["items"] :?> JArray)
                 validateThemes themes
                 let root = Services.settings.root
                 put root "CustomColorThemes" themes
