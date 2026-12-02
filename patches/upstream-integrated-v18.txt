@@ -2291,7 +2291,7 @@ index 0000000..232f5c1
 +          | "hello" ->
 +              success (makeObject([| JProperty("coreVersion", coreVersion);
 +                                 JProperty("protocolVersion", protocolVersion);
-+                                 JProperty("buildId", coreVersion + "-upstream-integrated-v17");
++                                 JProperty("buildId", coreVersion + "-upstream-integrated-v18");
 +                                 JProperty("pid", Process.GetCurrentProcess().Id);
 +                                 JProperty("groupCount", 0);
 +                                 JProperty("capabilities", JArray([| JValue("status") :> JToken; JValue("config") :> JToken; JValue("integrated-settings-v1") :> JToken |]));
