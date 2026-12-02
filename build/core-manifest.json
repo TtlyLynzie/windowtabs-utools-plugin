@@ -1,10 +1,10 @@
 {
-  "coreTag": "ss_2026.11.29",
+  "coreTag": "ss_2026.12.03",
   "upstreamReleaseAsset": "WindowTabs.zip",
-  "upstreamReleaseSha256": "a4c53a6fd62546d7ce10dfe4fe49ec951ca3d881c9700ea4e370c775a8f76e7e",
+  "upstreamReleaseSha256": "d5616bc1e49065229f7578289e2bdcb2e307e598175a69410ee85f7d3070fe05",
   "patch": "patches/upstream-integrated-v17.txt",
   "updaterPatch": "patches/upstream-disable-runtime-updater-v1.patch",
-  "patchId": "upstream-integrated-v17",
+  "patchId": "upstream-integrated-v18",
   "protocol": 1,
   "ipc": true,
   "packageName": "windowtabs-utools-plugin",
