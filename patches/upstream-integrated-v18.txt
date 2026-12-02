@@ -441,7 +441,7 @@ index 24408dd..e1102d2 100755
              let appData, exe = PortableSettings.appDataPath(), PortableSettings.exePath()
 diff --git a/WtProgram/SettingsSchema.json b/WtProgram/SettingsSchema.json
 new file mode 100644
-index 0000000..79c92a1
+index 0000000..803ba46
 --- /dev/null
 +++ b/WtProgram/SettingsSchema.json
 @@ -0,0 +1,1635 @@
@@ -1729,31 +1729,31 @@ index 0000000..79c92a1
 +      "label": "普通 · 文字",
 +      "page": "colors",
 +      "type": "color",
-+      "default": "808080",
-+      "group": "未选中"
++      "default": "000000",
++      "group": "普通"
 +    },
 +    {
 +      "path": "TabAppearance.tabNormalTabColor",
 +      "label": "普通 · 背景",
 +      "page": "colors",
 +      "type": "color",
-+      "default": "808080",
-+      "group": "未选中"
++      "default": "9FC4F0",
++      "group": "普通"
 +    },
 +    {
 +      "path": "TabAppearance.tabNormalBorderColor",
 +      "label": "普通 · 边框",
 +      "page": "colors",
 +      "type": "color",
-+      "default": "808080",
-+      "group": "未选中"
++      "default": "3A70B1",
++      "group": "普通"
 +    },
 +    {
 +      "path": "TabAppearance.tabSelectedTextColor",
 +      "label": "已选择 · 文字",
 +      "page": "colors",
 +      "type": "color",
-+      "default": "808080",
++      "default": "000000",
 +      "group": "已选择"
 +    },
 +    {
@@ -1761,7 +1761,7 @@ index 0000000..79c92a1
 +      "label": "已选择 · 背景",
 +      "page": "colors",
 +      "type": "color",
-+      "default": "808080",
++      "default": "AECCF2",
 +      "group": "已选择"
 +    },
 +    {
@@ -1769,7 +1769,7 @@ index 0000000..79c92a1
 +      "label": "已选择 · 边框",
 +      "page": "colors",
 +      "type": "color",
-+      "default": "808080",
++      "default": "3A70B1",
 +      "group": "已选择"
 +    },
 +    {
@@ -1777,7 +1777,7 @@ index 0000000..79c92a1
 +      "label": "鼠标停留 · 文字",
 +      "page": "colors",
 +      "type": "color",
-+      "default": "808080",
++      "default": "000000",
 +      "group": "鼠标停留"
 +    },
 +    {
@@ -1785,7 +1785,7 @@ index 0000000..79c92a1
 +      "label": "鼠标停留 · 背景",
 +      "page": "colors",
 +      "type": "color",
-+      "default": "808080",
++      "default": "BDD5F4",
 +      "group": "鼠标停留"
 +    },
 +    {
@@ -1793,7 +1793,7 @@ index 0000000..79c92a1
 +      "label": "鼠标停留 · 边框",
 +      "page": "colors",
 +      "type": "color",
-+      "default": "808080",
++      "default": "3A70B1",
 +      "group": "鼠标停留"
 +    },
 +    {
@@ -1801,7 +1801,7 @@ index 0000000..79c92a1
 +      "label": "当前窗口 · 文字",
 +      "page": "colors",
 +      "type": "color",
-+      "default": "808080",
++      "default": "000000",
 +      "group": "当前窗口"
 +    },
 +    {
@@ -1809,7 +1809,7 @@ index 0000000..79c92a1
 +      "label": "当前窗口 · 背景",
 +      "page": "colors",
 +      "type": "color",
-+      "default": "808080",
++      "default": "FAFCFE",
 +      "group": "当前窗口"
 +    },
 +    {
@@ -1817,7 +1817,7 @@ index 0000000..79c92a1
 +      "label": "当前窗口 · 边框",
 +      "page": "colors",
 +      "type": "color",
-+      "default": "808080",
++      "default": "3A70B1",
 +      "group": "当前窗口"
 +    },
 +    {
@@ -1825,7 +1825,7 @@ index 0000000..79c92a1
 +      "label": "提醒闪烁 · 文字",
 +      "page": "colors",
 +      "type": "color",
-+      "default": "808080",
++      "default": "000000",
 +      "group": "提醒闪烁"
 +    },
 +    {
@@ -1833,7 +1833,7 @@ index 0000000..79c92a1
 +      "label": "提醒闪烁 · 背景",
 +      "page": "colors",
 +      "type": "color",
-+      "default": "808080",
++      "default": "FFBBBB",
 +      "group": "提醒闪烁"
 +    },
 +    {
@@ -1841,7 +1841,7 @@ index 0000000..79c92a1
 +      "label": "提醒闪烁 · 边框",
 +      "page": "colors",
 +      "type": "color",
-+      "default": "808080",
++      "default": "3A70B1",
 +      "group": "提醒闪烁"
 +    },
 +    {
