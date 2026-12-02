@@ -1,0 +1,93 @@
+{
+  "pluginVersion": "1.0.7",
+  "core": {
+    "version": "ss_2026.12.03",
+    "buildId": "ss_2026.12.03-upstream-integrated-v18",
+    "sourceTag": "ss_2026.12.03",
+    "path": "ss_2026.12.03-upstream-integrated-v18/WindowTabs.exe",
+    "protocol": 1,
+    "ipc": true,
+    "supportsIpc": true,
+    "contractVersion": 1,
+    "capabilities": [
+      "integrated-settings-v1"
+    ],
+    "schemaSha256": "3b9dc6ac8673f618e140d03c696682fca69fe2ca813f4e3f1cfc22d7ed2ba093",
+    "patchId": "upstream-integrated-v18",
+    "source": "https://github.com/standard-software/WindowTabs/releases/tag/ss_2026.12.03",
+    "sourceCommit": "cb0e072d6768ede4b960dfe5b70686baf13f6c86",
+    "sha256": "8b685afa224b80318a1778cb12278c93051bd4f1b090cfda8897dd3c9b9fdabb",
+    "updatePolicy": "disabled-runtime-download",
+    "runtimeVerification": {
+      "passed": true,
+      "suite": "integrated-settings-v1",
+      "buildId": "ss_2026.12.03-upstream-integrated-v18",
+      "sha256": "8b685afa224b80318a1778cb12278c93051bd4f1b090cfda8897dd3c9b9fdabb",
+      "schemaSha256": "3b9dc6ac8673f618e140d03c696682fca69fe2ca813f4e3f1cfc22d7ed2ba093",
+      "updaterDisabled": true,
+      "testedAt": "2026-12-02T17:10:19.817Z"
+    }
+  },
+  "githubRun": {
+    "number": 127,
+    "id": 46931842610,
+    "url": "https://github.com/TtlyLynzie/windowtabs-utools-plugin/actions/runs/46931842610",
+    "sourceCommit": "d6e346b97ddb716daabc31f55b7dee79410d92ab",
+    "conclusion": "success"
+  },
+  "schema": {
+    "fields": 130,
+    "colors": 27,
+    "upstreamPresetsVerified": 39
+  },
+  "windowsRuntime": "passed",
+  "upgradeRollbackReupgrade": {
+    "ss_2026.11.24": "passed",
+    "ss_2026.11.29": "passed",
+    "legacyColorsAndCustomThemes": "passed",
+    "newButtonColorsAndPositionPreserved": "passed"
+  },
+  "manualWindowsUtoolsSpotCheck": "not performed; optional under WINDOWTABS-UPDATE-GUIDE.md",
+  "localRendererInteractionTests": "passed",
+  "marketFiles": [
+    "LICENSES/WindowTabs-MIT.txt",
+    "UPSTREAM-NOTICE.txt",
+    "helper/current.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/FramelessWindow.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/Chinese_Simplified.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/Chinese_Traditional.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/English.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/FileList.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/French.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/German.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/Indonesian.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/Italian.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/Japanese.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/Japanese_Kansai.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/Japanese_Tohoku.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/Korean.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/Polish.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/Portuguese.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/Spanish.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/Turkish.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/Language/Vietnamese.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/Settings/VersionFolder.json",
+    "helper/ss_2026.12.03-upstream-integrated-v18/WindowTabs.exe",
+    "helper/ss_2026.12.03-upstream-integrated-v18/WindowTabs.exe.config",
+    "index.html",
+    "lifecycle-state.js",
+    "logo.png",
+    "plugin.json",
+    "preload.js",
+    "renderer.js",
+    "settings-model.js",
+    "settings-schema.json",
+    "settings-storage.js",
+    "styles.css"
+  ],
+  "auditCrossValidation": "passed locally and in Windows CI",
+  "marketDirectory": "/Users/Iris/Documents/ChatGPT/Utools 插件设计/tab 窗口/windowtabs-utools-plugin/dist/market",
+  "auditDirectory": "/Users/Iris/Documents/ChatGPT/Utools 插件设计/tab 窗口/windowtabs-utools-plugin/dist/audit-46931842610",
+  "previousMarketBackup": "/Users/Iris/Documents/ChatGPT/Utools 插件设计/tab 窗口/windowtabs-utools-plugin/dist/market-before-46931842610",
+  "sourceAuditComparison": "matches local code after UTF-8 BOM/line ending normalization"
+}

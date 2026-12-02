@@ -264,7 +264,7 @@
   function updatePreview() {
     updateSchemeSelection();
     const target=$('colorPreview');if(!target)return;
-    const states=[['Inactive','未选中'],['Selected','已选择'],['MouseOver','鼠标停留'],['Active','当前窗口'],['Flash','提醒']];
+    const states=[['Normal','普通'],['Selected','已选择'],['MouseOver','鼠标停留'],['Active','当前窗口'],['Flash','提醒']];
     target.replaceChildren(...states.map(([state,label])=>{
       const tab=el('span',{},label);tab.style.color='#'+draft.values[`TabAppearance.tab${state}TextColor`];tab.style.backgroundColor='#'+draft.values[`TabAppearance.tab${state}TabColor`];tab.style.borderColor='#'+draft.values[`TabAppearance.tab${state}BorderColor`];return tab;
     }));
