@@ -45,4 +45,4 @@
 - 新增关闭按钮位置 `firstStart`/`firstEnd`，默认改为 `firstEnd`。关闭确认对话框现可筛选边和选中标签；新增从其他组链接一项或全部标签。
 - 核心开始持久化颜色主题类型/名称，并在启动时应用主题当前颜色；删除当前自定义主题时转入 `Custom` 并保留颜色。集成 IPC 在颜色保存、主题重命名/删除及市场 UI 重启时同步 `SelectedColorTheme`、`SavedCustomColors` 与 `TabAppearance`。
 - 上游重排新增 `CloseTabsDialog.fs`，优化侧边添加/关闭按钮间距及所选标签悬停颜色优先级，更新 39 个配色值与色板步骤。无额外设置字段，契约版本仍为 1；Named Pipe 协议维持 1。
-- 新插件版本 1.0.8，集成补丁 `upstream-integrated-v22`。颜色读取兼容 TabAppearance 记录字段名，写入时保留原字段名，保证自定义主题颜色正确持久化。Windows 回归覆盖首次边位置、所选预设/用户主题持久化、删除已选自定义主题、升级和回滚。
+- 新插件版本 1.0.8，集成补丁 `upstream-integrated-v23`。颜色读取兼容 TabAppearance 记录字段名，写入时保留原字段名，保证自定义主题颜色正确持久化。Windows 回归覆盖首次边位置、所选预设/用户主题持久化、删除已选自定义主题、升级和回滚。
