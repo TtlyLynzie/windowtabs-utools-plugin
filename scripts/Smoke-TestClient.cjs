@@ -106,7 +106,15 @@ async function main() {
       const key = name.startsWith("tab") ? name[3].toLowerCase()+name.slice(4) : name;
       theme[key] = (parseInt(initial.values[field.path], 16) | 0xff000000);
     }
-    const themed = await client.request("themesUpdate", {items:[theme],revision:afterApps.revision}, 8000);
+    let themeRevision = afterApps.revision;
+    let themed;
+    try {
+      themed = await client.request("themesUpdate", {items:[theme],revision:themeRevision}, 8000);
+    } catch (error) {
+      if (error.code !== "SETTINGS_CONFLICT") throw error;
+      themeRevision = (await client.request("settingsSnapshot", {}, 8000)).revision;
+      themed = await client.request("themesUpdate", {items:[theme],revision:themeRevision}, 8000);
+    }
     assert.equal(themed.customThemes.length, 1, "custom theme must round-trip");
     const userThemeChanges = schema.fields.filter(field => field.type === "color").map(field => {
       const name=field.path.slice("TabAppearance.".length);
