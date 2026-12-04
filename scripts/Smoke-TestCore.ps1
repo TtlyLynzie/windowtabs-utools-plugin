@@ -20,7 +20,22 @@ try {
   $process = Start-Process -FilePath $Executable -ArgumentList $arguments -PassThru
   Write-Host "Connecting to named pipe: $pipeName"
   $client = New-Object System.IO.Pipes.NamedPipeClientStream('.', $pipeName, [System.IO.Pipes.PipeDirection]::InOut)
-  $client.Connect($TimeoutSeconds * 1000)
+  try {
+    $client.Connect($TimeoutSeconds * 1000)
+  } catch {
+    Write-Host "IPC startup diagnostics for PID $($process.Id):"
+    if ($process.HasExited) { Write-Host "Core exit code: $($process.ExitCode)" }
+    $crashDirectory = Join-Path $env:APPDATA 'WindowTabs'
+    if (Test-Path $crashDirectory) {
+      Get-ChildItem $crashDirectory -Filter 'crash_*.log' -File | Sort-Object LastWriteTime -Descending | Select-Object -First 3 | ForEach-Object {
+        Write-Host "Crash log: $($_.Name)"
+        Get-Content $_.FullName -Raw
+      }
+    }
+    $shutdownTrace = Join-Path ([System.IO.Path]::GetTempPath()) 'WindowTabs_shutdown_trace.txt'
+    if (Test-Path $shutdownTrace) { Write-Host 'Recent shutdown trace:'; Get-Content $shutdownTrace -Tail 80 }
+    throw
+  }
   Write-Host 'Named pipe connected.'
   $utf8 = New-Object System.Text.UTF8Encoding($false)
   $reader = New-Object System.IO.StreamReader($client, $utf8, $false, 65536, $true)
