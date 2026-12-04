@@ -90,7 +90,8 @@ async function main() {
       });
       await client.request("settingsApply", {changes:selectionChanges,themeSelection:{kind:"User",name:"Legacy migration theme"}});
       const selectedReadback = await client.request("settingsSnapshot");
-      assert.deepEqual(selectedReadback.selectedTheme,{kind:"User",name:"Legacy migration theme"},"selected custom theme must persist");
+      assert.equal(selectedReadback.selectedTheme.kind,"User","selected custom theme kind must persist");
+      assert.equal(selectedReadback.selectedTheme.name,"Legacy migration theme","selected custom theme name must persist");
       await client.request("settingsApply", {changes:[{path:"TabAppearance.addTabButtonNormalTabColor",before:selectedReadback.values["TabAppearance.addTabButtonNormalTabColor"],value:"135790"}],themeSelection:{kind:"Custom",name:""}});
     });
     await run(oldMarket, oldManifest, "rollback", async client => {
@@ -104,7 +105,8 @@ async function main() {
       assert.equal(snapshot.values.CloseAllTabsButtonPosition, "firstEnd", "rollback lost new field");
       assert.equal(snapshot.values["TabAppearance.tabNormalTabColor"], color);
       assert.equal(snapshot.values["TabAppearance.addTabButtonNormalTabColor"],"135790","rollback lost new button colors");
-      assert.deepEqual(snapshot.selectedTheme,{kind:"Custom",name:""},"rollback lost selected custom colors");
+      assert.equal(snapshot.selectedTheme.kind,"Custom","rollback lost selected custom theme kind");
+      assert.equal(snapshot.selectedTheme.name,"","rollback lost selected custom theme name");
     });
     console.log(`Real-core upgrade and rollback passed: ${oldManifest.version} -> ${newManifest.version} -> ${oldManifest.version} -> ${newManifest.version}`);
   } finally { fs.rmSync(temporary, {recursive:true,force:true,maxRetries:5,retryDelay:200}); }
