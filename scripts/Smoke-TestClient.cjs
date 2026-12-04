@@ -62,6 +62,14 @@ async function main() {
       assert.deepEqual(reverted.values[key], before, `${key} must restore`);
     }
     assert.equal(initial.presets.length, 39, "All upstream color presets must be exposed");
+    const closePosition = schema.fields.find(field=>field.path==="CloseAllTabsButtonPosition");
+    assert.ok(closePosition.options.some(option=>option.value==="firstStart"));
+    assert.ok(closePosition.options.some(option=>option.value==="firstEnd"));
+    for(const value of ["firstStart","firstEnd"]){
+      const before=(await client.request("settingsSnapshot")).values.CloseAllTabsButtonPosition;
+      const saved=await client.request("settingsApply",{changes:[{path:"CloseAllTabsButtonPosition",before,value}]});
+      assert.equal(saved.values.CloseAllTabsButtonPosition,value);
+    }
     for (const field of schema.fields.filter(item => item.type === "color")) {
       const before = initial.values[field.path];
       assert.match(before, /^[0-9A-F]{6}$/i, `Effective color missing: ${field.path}`);
@@ -100,8 +108,26 @@ async function main() {
     }
     const themed = await client.request("themesUpdate", {items:[theme],revision:afterApps.revision}, 8000);
     assert.equal(themed.customThemes.length, 1, "custom theme must round-trip");
-    const themesCleared = await client.request("themesUpdate", {items:[],revision:themed.revision}, 8000);
+    const userThemeChanges = schema.fields.filter(field => field.type === "color").map(field => {
+      const name=field.path.slice("TabAppearance.".length);
+      const key=name.startsWith("tab")?name[3].toLowerCase()+name.slice(4):name;
+      const value=(theme[key]>>>0)&0xffffff;
+      return {path:field.path,before:themed.values[field.path],value:value.toString(16).padStart(6,"0").toUpperCase()};
+    });
+    const selectedUser = await client.request("settingsApply", {changes:userThemeChanges,themeSelection:{kind:"User",name:theme.name}}, 8000);
+    assert.deepEqual(selectedUser.selectedTheme,{kind:"User",name:theme.name},"named custom theme selection must persist");
+    const renamedTheme={...theme,name:"Runtime smoke renamed theme"};
+    const renamed=await client.request("themesUpdate",{items:[renamedTheme],revision:selectedUser.revision,themeSelection:{kind:"User",name:renamedTheme.name}},8000);
+    assert.deepEqual(renamed.selectedTheme,{kind:"User",name:renamedTheme.name},"renaming selected theme must update saved theme name");
+    const themesCleared = await client.request("themesUpdate", {items:[],revision:renamed.revision}, 8000);
     assert.equal(themesCleared.customThemes.length, 0);
+    assert.deepEqual(themesCleared.selectedTheme,{kind:"Custom",name:""},"deleting selected theme must preserve it as Custom");
+    for (const field of schema.fields.filter(field=>field.type==="color"))
+      assert.equal(themesCleared.values[field.path],selectedUser.values[field.path],`delete selected theme lost ${field.path}`);
+    const preset=selectedUser.presets[0];
+    const presetChanges=schema.fields.filter(field=>field.type==="color").map(field=>({path:field.path,before:themesCleared.values[field.path],value:preset.colors[field.path.split(".")[1]]}));
+    const selectedPreset=await client.request("settingsApply",{changes:presetChanges,themeSelection:{kind:"Preset",name:preset.name}},8000);
+    assert.deepEqual(selectedPreset.selectedTheme,{kind:"Preset",name:preset.name},"named preset selection must persist");
     const workspaces = await client.request("workspaces", {}, 8000);
     assert.ok(Array.isArray(workspaces.items));
     const workspaceReadback = await client.request("workspaceUpdate", {items:workspaces.items,revision:workspaces.revision}, 8000);

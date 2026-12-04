@@ -10,7 +10,8 @@ w.structuredClone=structuredClone;
 const schema=JSON.parse(fs.readFileSync(path.join(root,'settings-schema.json')));
 const values=Object.fromEntries(schema.fields.map(f=>[f.path,f.default]));
 const colors=Object.fromEntries(schema.fields.filter(f=>f.type==='color').map(f=>[f.path.split('.')[1],'112233']));
-const snapshot={contractVersion:schema.contractVersion,values,revision:'test',presets:[{name:'测试配色',colors},{name:'同色另一名称',colors}],customThemes:[]};
+for(const f of schema.fields.filter(f=>f.type==='color'))values[f.path]=colors[f.path.split('.')[1]];
+const snapshot={contractVersion:schema.contractVersion,values,revision:'test',presets:[{name:'测试配色',colors},{name:'同色另一名称',colors}],customThemes:[],selectedTheme:{kind:'Custom',name:''}};
 let event;
 w.windowTabs={getSchema:()=>schema,onEvent:f=>event=f,getStatus:async()=>({state:'READY',capabilities:['integrated-settings-v1']}),start:async()=>({state:'READY',capabilities:['integrated-settings-v1']}),integrated:async command=>command==='settingsSnapshot'?snapshot:{apps:[],items:[]}};
 w.eval(fs.readFileSync(path.join(root,'settings-model.js'),'utf8'));
@@ -26,6 +27,7 @@ setImmediate(async()=>{
   shapes[2].click();assert.equal(shapes[2].checked,true);
   navigate('colors');
   let select=d.getElementById('colorScheme');select.value='p1';select.dispatchEvent(new w.Event('change'));
+  assert.equal(d.getElementById('savebar').hidden,false,'choosing a named palette must save even when all colors already match');
   select=d.getElementById('colorScheme');assert.equal(select.value,'p1');assert.equal(select.selectedOptions[0].textContent,'同色另一名称');
   navigate('home');navigate('colors');assert.equal(d.getElementById('colorScheme').value,'p1');
   const color=d.querySelector('input[type=color]');color.value='#abcdef';color.dispatchEvent(new w.Event('input'));

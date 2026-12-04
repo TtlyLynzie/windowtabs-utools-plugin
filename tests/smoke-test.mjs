@@ -30,8 +30,8 @@ assert.match(renderer, /settingsSnapshot/);
 assert.match(renderer, /workspaceRestoreStatus/);
 assert.doesNotMatch(renderer, /openSettings/);
 assert.match(preload, /JSON\.parse\(line\.replace\(\/\^\\uFEFF\//, "preload.js must tolerate a UTF-8 BOM");
-assert.match(preload, /PLUGIN_VERSION = "1\.0\.7"/);
-assert.equal(manifest.version, "1.0.7");
+assert.match(preload, /PLUGIN_VERSION = "1\.0\.8"/);
+assert.equal(manifest.version, "1.0.8");
 assert.match(renderer, /standard-software\/WindowTabs/);
 
 const require = createRequire(import.meta.url);

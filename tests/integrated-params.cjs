@@ -13,6 +13,8 @@ function check(root) {
   assert.throws(() => validateIntegratedParams("workspaceRestore", { index: -1, revision: "r" }), /超出范围/);
   assert.throws(() => validateIntegratedParams("themesUpdate", { items: [], revision: "r", extra: 1 }), /不支持参数字段/);
   assert.throws(() => validateIntegratedParams("settingsApply", { changes: [{ path: "x", before: null, value: "x", extra: 1 }] }), /不支持参数字段/);
+  assert.throws(() => validateIntegratedParams("themesUpdate", { items: [], revision: "r", themeSelection: { kind: "Custom", name: "", extra: 1 } }), /不支持参数字段/);
+  assert.throws(() => validateIntegratedParams("settingsApply", { changes: [], themeSelection: { kind: "Preset", name: "Light", extra: 1 } }), /不支持参数字段/);
   assert.throws(() => validateIntegratedParams("storageTransfer", { toPortable: true, move: true, revision: "r".repeat(129) }), /参数无效/);
   const deep = {}; let cursor = deep;
   for (let i = 0; i < 9; i += 1) { cursor.next = {}; cursor = cursor.next; }

@@ -131,6 +131,80 @@ module IntegratedSettings =
             result
         let normalizedThemes (items: JArray) =
             JArray(items |> Seq.map(fun t -> normalizeTheme (t :?> JObject) :> JToken) |> Seq.toArray)
+        let privateRgb (value: JToken) =
+            if isNull value || value.Type = JTokenType.Null then None
+            elif value.Type = JTokenType.Integer then Some(value.Value<int>() &&& 0xFFFFFF)
+            elif value.Type = JTokenType.String then
+                try Some(Int32.Parse(str value,Globalization.NumberStyles.HexNumber) &&& 0xFFFFFF) with _ -> None
+            else None
+        let themeColors (theme: JObject) =
+            TabColorThemes.userColors(fun key ->
+                let storedKey = themeKey ("TabAppearance."+key)
+                match privateRgb (at theme storedKey) with
+                | Some n -> Some n
+                | None -> privateRgb (at theme key))
+        let currentThemeColors() = themeColors (appearance Services.program.tabAppearanceInfo)
+        let selectionFromColors colors (users: JArray) =
+            let preset =
+                presets() |> Seq.cast<JObject>
+                |> Seq.tryFind(fun item -> themeColors (item.["colors"] :?> JObject) = colors)
+            match preset with
+            | Some item -> "Preset",str item.["name"]
+            | None ->
+                let user = users |> Seq.cast<JObject>
+                            |> Seq.tryFind(fun item -> themeColors item = colors)
+                match user with Some item -> "User",str item.["name"] | None -> "Custom",""
+        let selectedColorTheme(root: JObject) =
+            let current = at root "SelectedColorTheme"
+            match current with
+            | :? JObject as selection ->
+                let kind,name = str selection.["Kind"],str selection.["Name"]
+                if kind = "Preset" && List.contains name TabColorThemes.names then kind,name
+                elif kind = "User" && (match at root "CustomColorThemes" with :? JArray as a -> a |> Seq.exists(fun t -> str t.["name"] = name) | _ -> false) then kind,name
+                elif kind = "Custom" then kind,""
+                else
+                    let users = match at root "CustomColorThemes" with :? JArray as a -> normalizedThemes a | _ -> JArray()
+                    selectionFromColors (currentThemeColors()) users
+            | _ ->
+                let users = match at root "CustomColorThemes" with :? JArray as a -> normalizedThemes a | _ -> JArray()
+                selectionFromColors (currentThemeColors()) users
+        let setColorThemeSelection (root: JObject) kind name =
+            let selection = JObject()
+            selection.["Kind"] <- token kind
+            selection.["Name"] <- token name
+            put root "SelectedColorTheme" (selection :> JToken)
+        let writeThemeColors (root: JObject) colors =
+            let appearanceObject = match at root "TabAppearance" with :? JObject as o -> o | _ -> JObject()
+            for key,rgb in colors do appearanceObject.[key] <- token (sprintf "%06X" rgb)
+            put root "TabAppearance" (appearanceObject :> JToken)
+        let writeSavedCustomColors (root: JObject) colors =
+            let saved = JObject()
+            saved.["ThemeName"] <- token "Custom"
+            for key,rgb in colors do saved.[themeKey ("TabAppearance."+key)] <- token rgb
+            put root "SavedCustomColors" (saved :> JToken)
+        let persistThemeSelection (root: JObject) kind name colors =
+            setColorThemeSelection root kind name
+            if kind = "Custom" then
+                writeThemeColors root colors
+                writeSavedCustomColors root colors
+        let validateThemeSelection (root: JObject) (parameters: JObject) colors =
+            if isNull parameters.["themeSelection"] then
+                let users = match at root "CustomColorThemes" with :? JArray as a -> normalizedThemes a | _ -> JArray()
+                selectionFromColors colors users
+            else
+                match parameters.["themeSelection"] with
+                | :? JObject as selection ->
+                    let kind,name = str selection.["kind"],str selection.["name"]
+                    if kind = "Custom" && name = "" then kind,name
+                    elif kind = "Preset" then
+                        let matched = presets() |> Seq.cast<JObject> |> Seq.exists(fun item -> str item.["name"] = name && themeColors (item.["colors"] :?> JObject) = colors)
+                        if matched then kind,name else fail "INVALID_SETTING" "Selected preset colors do not match."
+                    elif kind = "User" then
+                        let users = match at root "CustomColorThemes" with :? JArray as a -> normalizedThemes a | _ -> JArray()
+                        let matched = users |> Seq.cast<JObject> |> Seq.exists(fun item -> str item.["name"] = name && themeColors item = colors)
+                        if matched then kind,name else fail "INVALID_SETTING" "Selected user theme does not match."
+                    else fail "INVALID_SETTING" "Invalid selected color theme."
+                | _ -> fail "INVALID_SETTING" "Invalid selected color theme."
         let ensureTrusted() = if not Services.settings.trusted then fail "SETTINGS_UNTRUSTED" "Settings could not be loaded safely."
         let values() =
             let root = Services.settings.root
@@ -155,9 +229,12 @@ module IntegratedSettings =
             result
         let snapshot() =
             ensureTrusted()
+            let root = Services.settings.root
+            let kind,name = selectedColorTheme root
             obj ["contractVersion",box 1; "values",box (values()); "presets",box (presets());
-                 "customThemes",box (match at Services.settings.root "CustomColorThemes" with :? JArray as a -> normalizedThemes a | _ -> JArray());
-                 "revision",box (revision (Services.settings.root)); "disabled",box Services.program.isDisabled]
+                 "customThemes",box (match at root "CustomColorThemes" with :? JArray as a -> normalizedThemes a | _ -> JArray());
+                 "selectedTheme",box (obj ["kind",box kind;"name",box name]);
+                 "revision",box (revision root); "disabled",box Services.program.isDisabled]
         let commit root =
             ensureTrusted()
             if not (PortableSettings.canWrite Services.settings.activePath) then fail "SAVE_FAILED" "Settings file is not writable."
@@ -213,6 +290,7 @@ module IntegratedSettings =
                 let changes = p.["changes"] :?> JArray
                 let seen = Collections.Generic.HashSet<string>()
                 // Validate the entire batch and every before-value before any mutation.
+                let colorsChanged = changes |> Seq.exists(fun c -> str c.["path"] |> fun path -> path.StartsWith("TabAppearance.") && (fields() |> Array.exists(fun f -> str f.["path"] = path && str f.["type"] = "color")))
                 for c in changes do
                     let path = str c.["path"]
                     if not (seen.Add path) then fail "INVALID_SETTING" "Duplicate field."
@@ -235,7 +313,16 @@ module IntegratedSettings =
                 let bindings = HotKeyPolicy.bindings mode (fun key -> let t = pathGet root ("HotKeys."+key) in if t.Type = JTokenType.Integer then int t else 0)
                 let _,duplicates = HotKeyPolicy.dedupe bindings
                 if not (List.isEmpty duplicates) then fail "HOTKEY_CONFLICT" "Two actions use the same shortcut."
-                if changes.Count > 0 then
+                if colorsChanged || not (isNull p.["themeSelection"]) then
+                    let theme = appearance Services.program.tabAppearanceInfo
+                    for c in changes do
+                        let path = str c.["path"]
+                        if path.StartsWith("TabAppearance.") && (fields() |> Array.exists(fun f -> str f.["path"] = path && str f.["type"] = "color")) then
+                            theme.[path.Substring(14)] <- c.["value"].DeepClone()
+                    let colors = themeColors theme
+                    let kind,name = validateThemeSelection root p colors
+                    persistThemeSelection root kind name colors
+                if changes.Count > 0 || not (isNull p.["themeSelection"]) then
                     commit root
                     for c in changes do
                         if str c.["path"] = "RunAtStartup" then
@@ -248,7 +335,15 @@ module IntegratedSettings =
                 let themes = normalizedThemes (p.["items"] :?> JArray)
                 validateThemes themes
                 let root = Services.settings.root
+                let previousKind,previousName = selectedColorTheme root
                 put root "CustomColorThemes" themes
+                let colors = currentThemeColors()
+                if not (isNull p.["themeSelection"]) then
+                    let kind,name = validateThemeSelection root p colors
+                    persistThemeSelection root kind name colors
+                elif previousKind = "User" && not (themes |> Seq.exists(fun item -> str item.["name"] = previousName)) then
+                    // Deleting the selected theme must retain its current palette as Custom.
+                    persistThemeSelection root "Custom" "" colors
                 commit root
                 snapshot()
             | "setEnabled" ->

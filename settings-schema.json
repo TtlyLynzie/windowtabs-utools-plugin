@@ -1,6 +1,6 @@
 {
   "contractVersion": 1,
-  "upstream": "ss_2026.12.03",
+  "upstream": "ss_2026.12.05",
   "fields": [
     {
       "path": "SnapDetectionMode",
@@ -24,11 +24,19 @@
       "label": "关闭全部标签按钮的位置",
       "page": "behavior",
       "type": "select",
-      "default": "topEnd",
+      "default": "firstEnd",
       "options": [
         {
           "value": "none",
           "label": "隐藏"
+        },
+        {
+          "value": "firstStart",
+          "label": "有标签的第一边起始处"
+        },
+        {
+          "value": "firstEnd",
+          "label": "有标签的第一边末端"
         },
         {
           "value": "topStart",

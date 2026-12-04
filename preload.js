@@ -17,7 +17,7 @@ const STOP_TIMEOUT_MS = 3000;
 const LEGACY_GRACE_MS = 900;
 const MAX_FRAME_BYTES = 1024 * 1024;
 const NATIVE_PLATFORM = "win32";
-const PLUGIN_VERSION = "1.0.7";
+const PLUGIN_VERSION = "1.0.8";
 const MAX_PARAMS_BYTES = 256 * 1024;
 const MAX_PARAM_DEPTH = 8;
 const MAX_PARAM_ARRAY_ITEMS = 2000;
@@ -178,14 +178,29 @@ function validateIntegratedParams(method, rawParams) {
     case "setEnabled":
       ensureOnly(params, ["enabled"]); ensureBoolean(params.enabled, "enabled"); break;
     case "settingsApply":
-      ensureOnly(params, ["changes"]);
+      ensureOnly(params, ["changes", "themeSelection"]);
+      if (params.themeSelection !== undefined) {
+        ensurePlainObject(params.themeSelection, "themeSelection 参数无效");
+        ensureOnly(params.themeSelection, ["kind", "name"]);
+        if (!["Preset", "User", "Custom"].includes(params.themeSelection.kind)) throw invalidParams("themeSelection.kind 参数无效");
+        ensureString(params.themeSelection.name, "themeSelection.name", 80);
+      }
       if (!Array.isArray(params.changes) || params.changes.length > 200) throw invalidParams("changes 参数无效");
       for (const change of params.changes) {
         ensurePlainObject(change, "changes 项必须是对象"); ensureOnly(change, ["path", "before", "value"]); ensureString(change.path, "path", 256);
       }
       break;
     case "themesUpdate":
-      ensureOnly(params, ["items", "revision"]); if (!Array.isArray(params.items) || params.items.length > 100) throw invalidParams("items 参数无效"); ensureString(params.revision, "revision", 128); break;
+      ensureOnly(params, ["items", "revision", "themeSelection"]);
+      if (!Array.isArray(params.items) || params.items.length > 100) throw invalidParams("items 参数无效");
+      ensureString(params.revision, "revision", 128);
+      if (params.themeSelection !== undefined) {
+        ensurePlainObject(params.themeSelection, "themeSelection 参数无效");
+        ensureOnly(params.themeSelection, ["kind", "name"]);
+        if (!["Preset", "User", "Custom"].includes(params.themeSelection.kind)) throw invalidParams("themeSelection.kind 参数无效");
+        ensureString(params.themeSelection.name, "themeSelection.name", 80);
+      }
+      break;
     case "applicationUpdate":
       ensureOnly(params, ["path", "enabled", "autoGroup", "category", "remove"]); ensureString(params.path, "path", 32768);
       if (params.remove === true) break;

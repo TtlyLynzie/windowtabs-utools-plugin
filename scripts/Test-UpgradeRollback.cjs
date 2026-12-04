@@ -79,9 +79,19 @@ async function main() {
       assert.equal(snapshot.customThemes.length,1);
       assert.equal(snapshot.customThemes[0].normalTabColor,parseInt(color,16)|0xff000000);
       assert.ok(Number.isInteger(snapshot.customThemes[0].addTabButtonNormalTabColor),"legacy theme needs button color fallback");
-      const saved = await client.request("settingsApply", {changes:[{path:"CloseAllTabsButtonPosition",before:snapshot.values.CloseAllTabsButtonPosition,value:"bottomEnd"}]});
-      assert.equal(saved.values.CloseAllTabsButtonPosition, "bottomEnd");
-      await client.request("settingsApply", {changes:[{path:"TabAppearance.addTabButtonNormalTabColor",before:saved.values["TabAppearance.addTabButtonNormalTabColor"],value:"135790"}]});
+      const saved = await client.request("settingsApply", {changes:[{path:"CloseAllTabsButtonPosition",before:snapshot.values.CloseAllTabsButtonPosition,value:"firstEnd"}]});
+      assert.equal(saved.values.CloseAllTabsButtonPosition, "firstEnd");
+      const selected = await client.request("settingsSnapshot");
+      const selectionChanges = Object.keys(selected.values).filter(path => path.startsWith("TabAppearance.") && /Color$/.test(path)).map(path => {
+        const key = path.slice("TabAppearance.".length);
+        const themeKey = key.startsWith("tab") ? key[3].toLowerCase()+key.slice(4) : key;
+        const value = (snapshot.customThemes[0][themeKey] >>> 0) & 0xffffff;
+        return {path,before:selected.values[path],value:value.toString(16).padStart(6,"0").toUpperCase()};
+      });
+      await client.request("settingsApply", {changes:selectionChanges,themeSelection:{kind:"User",name:"Legacy migration theme"}});
+      const selectedReadback = await client.request("settingsSnapshot");
+      assert.deepEqual(selectedReadback.selectedTheme,{kind:"User",name:"Legacy migration theme"},"selected custom theme must persist");
+      await client.request("settingsApply", {changes:[{path:"TabAppearance.addTabButtonNormalTabColor",before:selectedReadback.values["TabAppearance.addTabButtonNormalTabColor"],value:"135790"}],themeSelection:{kind:"Custom",name:""}});
     });
     await run(oldMarket, oldManifest, "rollback", async client => {
       const snapshot = await client.request("settingsSnapshot");
@@ -91,9 +101,10 @@ async function main() {
     await run(root, newManifest, "reupgrade", async client => {
       const snapshot = await client.request("settingsSnapshot");
       assert.equal(snapshot.values.HideInactiveTabs, !original);
-      assert.equal(snapshot.values.CloseAllTabsButtonPosition, "bottomEnd", "rollback lost new field");
+      assert.equal(snapshot.values.CloseAllTabsButtonPosition, "firstEnd", "rollback lost new field");
       assert.equal(snapshot.values["TabAppearance.tabNormalTabColor"], color);
       assert.equal(snapshot.values["TabAppearance.addTabButtonNormalTabColor"],"135790","rollback lost new button colors");
+      assert.deepEqual(snapshot.selectedTheme,{kind:"Custom",name:""},"rollback lost selected custom colors");
     });
     console.log(`Real-core upgrade and rollback passed: ${oldManifest.version} -> ${newManifest.version} -> ${oldManifest.version} -> ${newManifest.version}`);
   } finally { fs.rmSync(temporary, {recursive:true,force:true,maxRetries:5,retryDelay:200}); }

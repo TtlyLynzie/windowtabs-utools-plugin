@@ -9,7 +9,7 @@
   let schema, draft, page='home', status={}, busy=false, edge='顶部', apps=null, workspaces=null;
   let restoreTimer=null, generation=0, appearanceMode='layout', usageMode='behavior';
   let appsRefreshTimer=null, appsRefreshInFlight=null, appsRefreshGeneration=0;
-  let preferredScheme='';
+  let preferredScheme='', schemeChoiceDirty=false;
   let appStatusFilter='all', appSort='name-asc', workspaceSort='saved';
   const clone = v => M.clone(v);
   function el(tag, props={}, ...children) {
@@ -59,7 +59,7 @@
     return await ask(title,el('label',{class:'edit-stack'},'名称',input))?input.value.trim():null;
   }
   function updateSavebar() {
-    const n=draft?.changes().length||0; $('savebar').hidden=!n;
+    const n=(draft?.changes().length||0)+(schemeChoiceDirty?1:0); $('savebar').hidden=!n;
     $('dirtyCount').textContent=`${n} 项修改尚未保存`;
     $('saveState').hidden=!draft;
     $('saveState').textContent=!draft?'':n?`有 ${n} 项未保存`:'设置已保存';
@@ -93,19 +93,21 @@
     // Keep an unsaved draft on reconnect. Before-values catch external edits at save time.
     if (!draft||!draft.changes().length) draft=new M.Draft(schema,snapshot);
     else note('已重新连接。你尚未保存的修改仍然保留。');
+    if(!draft.changes().length){preferredScheme=snapshot.selectedTheme?.kind==='Preset'?`preset:${snapshot.selectedTheme.name}`:snapshot.selectedTheme?.kind==='User'?`custom:${snapshot.selectedTheme.name}`:'';schemeChoiceDirty=false;}
     apps=null;workspaces=null;render();await loadPage();
     if (!draft.changes().length) note('');
   }
   async function refreshSnapshot(discard=false) {
     if (draft?.changes().length&&!discard&&!await ask('重新读取设置？',el('p',{},'当前未保存的修改将被撤销。'),'重新读取'))return;
     const snapshot=await api.integrated('settingsSnapshot');
-    draft=new M.Draft(schema,snapshot);render();note('已读取当前设置。');
+    draft=new M.Draft(schema,snapshot);preferredScheme=snapshot.selectedTheme?.kind==='Preset'?`preset:${snapshot.selectedTheme.name}`:snapshot.selectedTheme?.kind==='User'?`custom:${snapshot.selectedTheme.name}`:'';schemeChoiceDirty=false;render();note('已读取当前设置。');
   }
   async function save() {
     if (!draft) return;
     for (const input of document.querySelectorAll("#content input")) if (!input.reportValidity()) throw new Error("请检查标出的输入项。");
     draft.validate();
-    const snapshot=await api.integrated('settingsApply',{changes:draft.changes()});
+    const snapshot=await api.integrated('settingsApply',{changes:draft.changes(),themeSelection:selectedThemeForDraft()});
+    preferredScheme=snapshot.selectedTheme?.kind==='Preset'?`preset:${snapshot.selectedTheme.name}`:snapshot.selectedTheme?.kind==='User'?`custom:${snapshot.selectedTheme.name}`:'';schemeChoiceDirty=false;
     draft.reset(snapshot);render();note('设置已保存并应用。');
   }
   async function loadPage() {
@@ -170,9 +172,21 @@
     return [...draft.snapshot.presets.map((p,i)=>({value:'p'+i,key:'preset:'+p.name,colors:p.colors})),
       ...draft.snapshot.customThemes.map((p,i)=>({value:'c'+i,key:'custom:'+p.name,colors:M.colorsFromTheme(p)}))];
   }
+  function selectedThemeForDraft() {
+    const fields=schema.fields.filter(f=>f.type==='color');
+    const colorChanged=draft.changes().some(change=>fields.some(field=>field.path===change.path));
+    if(!colorChanged&&!schemeChoiceDirty&&draft.snapshot.selectedTheme?.kind==='Custom')return {kind:'Custom',name:''};
+    const matches=p=>fields.every(f=>String(p.colors[f.path.split('.')[1]]).toUpperCase()===String(draft.values[f.path]).toUpperCase());
+    const options=schemeOptions();
+    const chosen=options.find(p=>p.key===preferredScheme&&matches(p))||options.find(matches);
+    if(!chosen)return {kind:'Custom',name:''};
+    return chosen.key.startsWith('custom:')?{kind:'User',name:chosen.key.slice(7)}:{kind:'Preset',name:chosen.key.slice(7)};
+  }
   function updateSchemeSelection() {
     const select=$('colorScheme');if(!select)return;
     const fields=schema.fields.filter(f=>f.type==='color');
+    const colorChanged=draft.changes().some(change=>fields.some(field=>field.path===change.path));
+    if(!colorChanged&&!schemeChoiceDirty&&draft.snapshot.selectedTheme?.kind==='Custom'){select.value='';select.options[0].textContent='自定义配色';return;}
     const matches=schemeOptions().filter(p=>fields.every(f=>String(p.colors[f.path.split('.')[1]]).toUpperCase()===String(draft.values[f.path]).toUpperCase()));
     const match=matches.find(p=>p.key===preferredScheme)||matches[0];
     select.value=match?.value||'';
@@ -273,18 +287,18 @@
     const presets=el('select',{id:'colorScheme',ariaLabel:'配色方案'},el('option',{value:''},'选择配色方案…'));
     draft.snapshot.presets.forEach((p,i)=>presets.append(el('option',{value:'p'+i},p.name)));
     draft.snapshot.customThemes.forEach((p,i)=>presets.append(el('option',{value:'c'+i},p.name+' · 我的配色')));
-    presets.addEventListener('change',()=>{if(!presets.value)return;const i=Number(presets.value.slice(1));preferredScheme=schemeOptions().find(p=>p.value===presets.value).key;draft.applyPreset(presets.value[0]==='p'?draft.snapshot.presets[i].colors:M.colorsFromTheme(draft.snapshot.customThemes[i]));render();});
+    presets.addEventListener('change',()=>{if(!presets.value)return;const i=Number(presets.value.slice(1));preferredScheme=schemeOptions().find(p=>p.value===presets.value).key;schemeChoiceDirty=true;draft.applyPreset(presets.value[0]==='p'?draft.snapshot.presets[i].colors:M.colorsFromTheme(draft.snapshot.customThemes[i]));render();});
     const themeActions=el('div',{class:'actions'},presets,button('保存为我的配色',async()=>{
       const name=await nameDialog('保存当前配色');if(!name)return;
       const themes=clone(draft.snapshot.customThemes);themes.push(M.themeFromValues(name,draft.values));
       const snapshot=await api.integrated('themesUpdate',{items:themes,revision:draft.snapshot.revision});
-      draft.snapshot.customThemes=snapshot.customThemes;draft.snapshot.revision=snapshot.revision;render();note('配色方案已保存。当前外观修改仍需点击“保存修改”。');
+      draft.snapshot.customThemes=snapshot.customThemes;draft.snapshot.selectedTheme=snapshot.selectedTheme;draft.snapshot.revision=snapshot.revision;preferredScheme=snapshot.selectedTheme?.kind==='Preset'?`preset:${snapshot.selectedTheme.name}`:snapshot.selectedTheme?.kind==='User'?`custom:${snapshot.selectedTheme.name}`:'';render();note('配色方案已保存。当前外观修改仍需点击“保存修改”。');
     }));
     const saved=el('div',{});
     draft.snapshot.customThemes.forEach((t,i)=>saved.append(el('div',{class:'row'},el('span',{},t.name),el('div',{class:'actions'},
-      button('改名',async()=>{const name=await nameDialog('修改配色名称',t.name);if(name){const items=clone(draft.snapshot.customThemes);items[i].name=name;await saveThemes(items);}}),
+      button('改名',async()=>{const name=await nameDialog('修改配色名称',t.name);if(name){const items=clone(draft.snapshot.customThemes);items[i].name=name;const selected=draft.snapshot.selectedTheme;await saveThemes(items,selected?.kind==='User'&&selected.name===t.name?{kind:'User',name}:undefined);}}),
       button('上移',async()=>{if(i){const items=clone(draft.snapshot.customThemes);[items[i-1],items[i]]=[items[i],items[i-1]];await saveThemes(items);}}),
-      button('删除',async()=>{if(await ask('删除这个配色？',el('p',{},t.name),'删除'))await saveThemes(draft.snapshot.customThemes.filter((_,n)=>n!==i));},'danger')))));
+      button('删除',async()=>{if(await ask('删除这个配色？',el('p',{},t.name),'删除')){const selected=draft.snapshot.selectedTheme;await saveThemes(draft.snapshot.customThemes.filter((_,n)=>n!==i),selected?.kind==='User'&&selected.name===t.name?{kind:'Custom',name:''}:undefined);}},'danger')))));
     return [card('配色方案',themeActions,el('div',{id:'colorPreview',class:'preview'}),el('p',{class:'help'},'这是颜色示意；实际标签的形状与尺寸由“标签外观”决定。')),...settingsPage(),...(draft.snapshot.customThemes.length?[card('我的配色',saved)]:[])];
   }
   function appearancePage() {
@@ -294,9 +308,9 @@
   function usagePage() {
     return [sectionTabs([['behavior','窗口行为'],['shortcuts','快捷键']],usageMode,value=>{usageMode=value;}),...settingsPage()];
   }
-  async function saveThemes(items) {
-    const snapshot=await api.integrated('themesUpdate',{items,revision:draft.snapshot.revision});
-    draft.snapshot.customThemes=snapshot.customThemes;draft.snapshot.revision=snapshot.revision;render();
+  async function saveThemes(items,themeSelection) {
+    const snapshot=await api.integrated('themesUpdate',{items,revision:draft.snapshot.revision,...(themeSelection?{themeSelection}:{})});
+    draft.snapshot.customThemes=snapshot.customThemes;draft.snapshot.selectedTheme=snapshot.selectedTheme;draft.snapshot.revision=snapshot.revision;preferredScheme=snapshot.selectedTheme?.kind==='Preset'?`preset:${snapshot.selectedTheme.name}`:snapshot.selectedTheme?.kind==='User'?`custom:${snapshot.selectedTheme.name}`:'';schemeChoiceDirty=false;render();
   }
   function appsPage() {
     if(!apps)return [empty('正在读取应用','稍候即可管理正在运行和已保存的应用。')];
