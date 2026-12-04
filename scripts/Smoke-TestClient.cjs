@@ -75,7 +75,7 @@ async function main() {
       assert.match(before, /^[0-9A-F]{6}$/i, `Effective color missing: ${field.path}`);
       const value = before === "123456" ? "654321" : "123456";
       const saved = await client.request("settingsApply", {changes:[{path:field.path,before,value}]}, 8000);
-      assert.equal(saved.values[field.path], value);
+      assert.equal(saved.values[field.path], value, `${field.path} failed color writeback: selected=${JSON.stringify(saved.selectedTheme)}`);
       const reread = await client.request("settingsSnapshot");
       assert.equal(reread.values[field.path], value);
       await client.request("settingsApply", {changes:[{path:field.path,before:value,value:before}]}, 8000);
@@ -151,6 +151,10 @@ async function main() {
   } catch (error) {
     console.error("IPC trace:", JSON.stringify(client.trace));
     console.error("Core output:", output);
+    try {
+      const debug=JSON.parse(fs.readFileSync(settingsPath,"utf8"));
+      console.error("Isolated theme debug:",JSON.stringify({selected:debug.SelectedColorTheme,appearance:debug.TabAppearance?.tabNormalTextColor,saved:debug.SavedCustomColors?.normalTextColor}));
+    } catch (_) {}
     throw error;
   } finally {
     client.close();
