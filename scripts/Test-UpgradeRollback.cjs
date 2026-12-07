@@ -79,8 +79,14 @@ async function main() {
       assert.equal(snapshot.customThemes.length,1);
       assert.equal(snapshot.customThemes[0].normalTabColor,parseInt(color,16)|0xff000000);
       assert.ok(Number.isInteger(snapshot.customThemes[0].addTabButtonNormalTabColor),"legacy theme needs button color fallback");
-      const saved = await client.request("settingsApply", {changes:[{path:"CloseAllTabsButtonPosition",before:snapshot.values.CloseAllTabsButtonPosition,value:"firstEnd"}]});
-      assert.equal(saved.values.CloseAllTabsButtonPosition, "firstEnd");
+      const saved = await client.request("settingsApply", {changes:[
+        {path:"EnableWheelSwitchTab",before:snapshot.values.EnableWheelSwitchTab,value:true},
+        {path:"TabEdgeTop.tabPlacement",before:snapshot.values["TabEdgeTop.tabPlacement"],value:"Center"},
+        {path:"TabEdgeLeft.closeAllButtonStart",before:snapshot.values["TabEdgeLeft.closeAllButtonStart"],value:true}
+      ]});
+      assert.equal(saved.values.EnableWheelSwitchTab, true);
+      assert.equal(saved.values["TabEdgeTop.tabPlacement"], "Center");
+      assert.equal(saved.values["TabEdgeLeft.closeAllButtonStart"], true);
       const selected = await client.request("settingsSnapshot");
       const selectionChanges = Object.keys(selected.values).filter(path => path.startsWith("TabAppearance.") && /Color$/.test(path)).map(path => {
         const key = path.slice("TabAppearance.".length);
@@ -98,11 +104,16 @@ async function main() {
       const snapshot = await client.request("settingsSnapshot");
       assert.equal(snapshot.values.HideInactiveTabs, !original, "rollback could not read old setting");
       assert.equal(snapshot.values["TabAppearance.tabInactiveTabColor"], color, "rollback lost legacy colors");
+      const dark = snapshot.values.EnableDarkMode;
+      const changed = await client.request("settingsApply", {changes:[{path:"EnableDarkMode",before:dark,value:!dark}]});
+      await client.request("settingsApply", {changes:[{path:"EnableDarkMode",before:changed.values.EnableDarkMode,value:dark}]});
     });
     await run(root, newManifest, "reupgrade", async client => {
       const snapshot = await client.request("settingsSnapshot");
       assert.equal(snapshot.values.HideInactiveTabs, !original);
-      assert.equal(snapshot.values.CloseAllTabsButtonPosition, "firstEnd", "rollback lost new field");
+      assert.equal(snapshot.values.EnableWheelSwitchTab, true, "rollback lost wheel-switch field");
+      assert.equal(snapshot.values["TabEdgeTop.tabPlacement"], "Center", "rollback lost centered placement");
+      assert.equal(snapshot.values["TabEdgeLeft.closeAllButtonStart"], true, "rollback lost edge button field");
       assert.equal(snapshot.values["TabAppearance.tabNormalTabColor"], color);
       assert.equal(snapshot.values["TabAppearance.addTabButtonNormalTabColor"],"135790","rollback lost new button colors");
       assert.equal(snapshot.selectedTheme.kind,"Custom","rollback lost selected custom theme kind");

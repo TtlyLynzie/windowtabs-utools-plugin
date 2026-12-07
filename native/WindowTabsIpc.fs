@@ -48,14 +48,14 @@ module WindowTabsIpc =
     let private exposedSettings =
         [| "IncludedPaths"; "ExcludedPaths"; "AutoGroupingPaths"
            "HideInactiveTabs"; "GroupTaskbarButtons"; "TaskbarOrderDelayMilliseconds"; "EnableTabbingByDefault"
-           "EnableCtrlNumberHotKey"; "EnableAltNumberHotKey"; "EnableHoverActivate"
+           "EnableCtrlNumberHotKey"; "EnableAltNumberHotKey"; "EnableHoverActivate"; "EnableWheelSwitchTab"
            "EnableTabPreview"; "TabPreviewDelay"; "TabPreviewSize"
            "TabCloseButton"; "TabPinButton"; "TabPositionByDefault"
            "TabVerticalDirection"; "HideTabsWhenDownByDefault"
            "HideTabsDelayMilliseconds"; "HideTabsOnFullscreen"
            "HideTabsWhileMoving"; "LockWindowPosition"; "SnapTabHeightMargin"; "SnapTabMarginDelayMilliseconds"
            "ChangeTabPositionOnSnap"; "SnapDetectionMode"
-           "CloseAllTabsButtonPosition"; "CloseAllTabsButtonMode"; "SnapOnDragDetach"; "TabAppearance"
+           "CloseAllTabsButtonMode"; "SnapOnDragDetach"; "TabAppearance"
            "IsDisabled"; "EnableDarkMode" |]
 
     let private makeObject (properties: JProperty array) = JObject(properties)
@@ -160,7 +160,7 @@ module WindowTabsIpc =
           | "hello" ->
               success (makeObject([| JProperty("coreVersion", coreVersion);
                                  JProperty("protocolVersion", protocolVersion);
-                                 JProperty("buildId", coreVersion + "-upstream-integrated-v19");
+                                 JProperty("buildId", coreVersion + "-upstream-integrated-v24");
                                  JProperty("pid", Process.GetCurrentProcess().Id);
                                  JProperty("groupCount", 0);
                                  JProperty("capabilities", JArray([| JValue("status") :> JToken; JValue("config") :> JToken; JValue("integrated-settings-v1") :> JToken |]));

@@ -30,14 +30,14 @@ assert.match(renderer, /settingsSnapshot/);
 assert.match(renderer, /workspaceRestoreStatus/);
 assert.doesNotMatch(renderer, /openSettings/);
 assert.match(preload, /JSON\.parse\(line\.replace\(\/\^\\uFEFF\//, "preload.js must tolerate a UTF-8 BOM");
-assert.match(preload, /PLUGIN_VERSION = "1\.0\.8"/);
-assert.equal(manifest.version, "1.0.8");
+assert.match(preload, /PLUGIN_VERSION = "1\.0\.9"/);
+assert.equal(manifest.version, "1.0.9");
 assert.match(renderer, /standard-software\/WindowTabs/);
 
 const require = createRequire(import.meta.url);
 const M = require(resolve(root, "settings-model.js"));
 const schema = JSON.parse(readFileSync(resolve(root, "settings-schema.json"), "utf8"));
-assert.equal(schema.contractVersion, 1);
+assert.equal(schema.contractVersion, 2);
 const values = Object.fromEntries(schema.fields.map(field => [field.path, field.default]));
 const snapshot = { contractVersion: schema.contractVersion, values, revision: "r1", presets: [], customThemes: [] };
 const draft = new M.Draft(schema, snapshot);

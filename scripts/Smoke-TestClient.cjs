@@ -49,9 +49,11 @@ async function main() {
     const schema = JSON.parse(fs.readFileSync(path.join(root, "settings-schema.json"), "utf8"));
     const schemaSha256 = createHash("sha256").update(fs.readFileSync(path.join(root, "settings-schema.json"))).digest("hex");
     const initial = await client.request("settingsSnapshot", {}, 8000);
-    assert.equal(initial.contractVersion, 1);
+    assert.equal(initial.contractVersion, 2);
     assert.deepEqual(Object.keys(initial.values).sort(), schema.fields.map(field => field.path).sort());
-    for (const key of ["SnapDetectionMode", "CloseAllTabsButtonMode", "TabEdgeTop.addTabButton", "CloseAllTabsButtonPosition"]) {
+    for (const key of ["SnapDetectionMode", "CloseAllTabsButtonMode", "TabEdgeTop.addTabButton",
+      "TabEdgeTop.closeAllButtonStart", "TabEdgeTop.closeAllButtonEnd",
+      "TabEdgeLeft.closeAllButtonStart", "EnableWheelSwitchTab", "TabEdgeTop.tabPlacement"]) {
       const field = schema.fields.find(item => item.path === key);
       assert.ok(field, `New upstream setting is missing: ${key}`);
       const before = initial.values[key];
@@ -62,13 +64,11 @@ async function main() {
       assert.deepEqual(reverted.values[key], before, `${key} must restore`);
     }
     assert.equal(initial.presets.length, 39, "All upstream color presets must be exposed");
-    const closePosition = schema.fields.find(field=>field.path==="CloseAllTabsButtonPosition");
-    assert.ok(closePosition.options.some(option=>option.value==="firstStart"));
-    assert.ok(closePosition.options.some(option=>option.value==="firstEnd"));
-    for(const value of ["firstStart","firstEnd"]){
-      const before=(await client.request("settingsSnapshot")).values.CloseAllTabsButtonPosition;
-      const saved=await client.request("settingsApply",{changes:[{path:"CloseAllTabsButtonPosition",before,value}]});
-      assert.equal(saved.values.CloseAllTabsButtonPosition,value);
+    for (const edge of ["Top", "Left", "Right", "Bottom"]) {
+      const placement = schema.fields.find(field=>field.path===`TabEdge${edge}.tabPlacement`);
+      assert.deepEqual(placement.options.map(option=>option.value), ["Start", "Center", "End"]);
+      for (const end of ["Start", "End"])
+        assert.ok(schema.fields.some(field=>field.path===`TabEdge${edge}.closeAllButton${end}`));
     }
     for (const field of schema.fields.filter(item => item.type === "color")) {
       const before = initial.values[field.path];

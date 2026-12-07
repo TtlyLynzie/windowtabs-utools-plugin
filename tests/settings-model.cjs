@@ -5,7 +5,7 @@ const path = require("node:path");
 const M = require("../settings-model.js");
 const schema = JSON.parse(fs.readFileSync(path.join(__dirname, "../settings-schema.json"), "utf8"));
 const values = Object.fromEntries(schema.fields.map(field => [field.path, field.default]));
-const snap = () => ({ contractVersion: 1, values: structuredClone(values), revision: "one", presets: [], customThemes: [] });
+const snap = () => ({ contractVersion: 2, values: structuredClone(values), revision: "one", presets: [], customThemes: [] });
 
 {
   const draft = new M.Draft(schema, snap());

@@ -6,7 +6,7 @@ on:
       core_tag:
         description: WindowTabs Git tag to build
         required: true
-        default: ss_2026.12.05
+        default: ss_2026.12.08
   push:
     paths:
       - '.gitattributes'
@@ -37,7 +37,7 @@ jobs:
   build:
     runs-on: windows-latest
     env:
-      CORE_TAG: ${{ github.event.inputs.core_tag || 'ss_2026.12.05' }}
+      CORE_TAG: ${{ github.event.inputs.core_tag || 'ss_2026.12.08' }}
 
     steps:
       - name: Checkout plugin
@@ -156,12 +156,13 @@ jobs:
           $current | ConvertTo-Json -Depth 8 | Set-Content helper\current.json -Encoding UTF8
 
       - name: Test real-core upgrade and rollback
-        timeout-minutes: 3
+        timeout-minutes: 5
         shell: pwsh
         run: |
           foreach ($release in @(
             @{ version = 'ss_2026.11.24'; commit = '0e757224a21cd7b799f0c070f728e0bda1a94016' },
-            @{ version = 'ss_2026.11.29'; commit = '47ad3b72a71b5a9c1ee99063a44ad62bc3a3ac28' }
+            @{ version = 'ss_2026.11.29'; commit = '47ad3b72a71b5a9c1ee99063a44ad62bc3a3ac28' },
+            @{ version = 'ss_2026.12.05'; commit = '4773958dc78516cd15da2eab6590625d16494c8b' }
           )) {
             $fixture = Join-Path $env:RUNNER_TEMP "windowtabs-legacy-$($release.version)"
             git fetch --depth 1 origin $release.commit

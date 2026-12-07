@@ -1,6 +1,6 @@
 {
-  "contractVersion": 1,
-  "upstream": "ss_2026.12.05",
+  "contractVersion": 2,
+  "upstream": "ss_2026.12.08",
   "fields": [
     {
       "path": "SnapDetectionMode",
@@ -16,59 +16,6 @@
         {
           "value": "all",
           "label": "也检测 Windows 吸附"
-        }
-      ]
-    },
-    {
-      "path": "CloseAllTabsButtonPosition",
-      "label": "关闭全部标签按钮的位置",
-      "page": "behavior",
-      "type": "select",
-      "default": "firstEnd",
-      "options": [
-        {
-          "value": "none",
-          "label": "隐藏"
-        },
-        {
-          "value": "firstStart",
-          "label": "有标签的第一边起始处"
-        },
-        {
-          "value": "firstEnd",
-          "label": "有标签的第一边末端"
-        },
-        {
-          "value": "topStart",
-          "label": "顶部起始处"
-        },
-        {
-          "value": "topEnd",
-          "label": "顶部末端"
-        },
-        {
-          "value": "leftStart",
-          "label": "左侧起始处"
-        },
-        {
-          "value": "leftEnd",
-          "label": "左侧末端"
-        },
-        {
-          "value": "rightStart",
-          "label": "右侧起始处"
-        },
-        {
-          "value": "rightEnd",
-          "label": "右侧末端"
-        },
-        {
-          "value": "bottomStart",
-          "label": "底部起始处"
-        },
-        {
-          "value": "bottomEnd",
-          "label": "底部末端"
         }
       ]
     },
@@ -98,12 +45,44 @@
       "default": true
     },
     {
+      "path": "TabEdgeTop.closeAllButtonStart",
+      "label": "起始端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "顶部",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "TabEdgeTop.closeAllButtonEnd",
+      "label": "末端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "顶部",
+      "type": "boolean",
+      "default": true
+    },
+    {
       "path": "TabEdgeLeft.addTabButton",
       "label": "显示添加标签按钮",
       "page": "appearance",
       "group": "左侧",
       "type": "boolean",
       "default": true
+    },
+    {
+      "path": "TabEdgeLeft.closeAllButtonStart",
+      "label": "起始端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "左侧",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "TabEdgeLeft.closeAllButtonEnd",
+      "label": "末端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "左侧",
+      "type": "boolean",
+      "default": false
     },
     {
       "path": "TabEdgeRight.addTabButton",
@@ -114,12 +93,44 @@
       "default": true
     },
     {
+      "path": "TabEdgeRight.closeAllButtonStart",
+      "label": "起始端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "右侧",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "TabEdgeRight.closeAllButtonEnd",
+      "label": "末端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "右侧",
+      "type": "boolean",
+      "default": false
+    },
+    {
       "path": "TabEdgeBottom.addTabButton",
       "label": "显示添加标签按钮",
       "page": "appearance",
       "group": "底部",
       "type": "boolean",
       "default": true
+    },
+    {
+      "path": "TabEdgeBottom.closeAllButtonStart",
+      "label": "起始端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "底部",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "TabEdgeBottom.closeAllButtonEnd",
+      "label": "末端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "底部",
+      "type": "boolean",
+      "default": false
     },
     {
       "path": "EnableTabbingByDefault",
@@ -190,7 +201,14 @@
     },
     {
       "path": "EnableHoverActivate",
-      "label": "鼠标停留在标签上时切换窗口",
+      "label": "鼠标移入标签时切换窗口",
+      "page": "behavior",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "EnableWheelSwitchTab",
+      "label": "在标签上滚动鼠标滚轮时切换窗口",
       "page": "behavior",
       "type": "boolean",
       "default": false
@@ -333,18 +351,22 @@
       "unit": "像素"
     },
     {
-      "path": "TabPositionByDefault",
-      "label": "顶部标签对齐",
+      "path": "TabEdgeTop.tabPlacement",
+      "label": "顶部标签排列",
       "page": "appearance",
       "type": "select",
-      "default": "TopLeft",
+      "default": "Start",
       "options": [
         {
-          "value": "TopLeft",
+          "value": "Start",
           "label": "靠左"
         },
         {
-          "value": "TopRight",
+          "value": "Center",
+          "label": "居中"
+        },
+        {
+          "value": "End",
           "label": "靠右"
         }
       ]
@@ -657,22 +679,25 @@
       "group": "左侧"
     },
     {
-      "path": "TabEdgeLeft.tabAlignment",
-      "label": "左侧标签对齐",
+      "path": "TabEdgeLeft.tabPlacement",
+      "label": "左侧标签排列",
       "page": "appearance",
       "type": "select",
-      "default": "TopLeft",
+      "default": "Start",
       "options": [
         {
-          "value": "TopLeft",
+          "value": "Start",
           "label": "起始端"
         },
         {
-          "value": "TopRight",
+          "value": "Center",
+          "label": "居中"
+        },
+        {
+          "value": "End",
           "label": "末端"
         }
       ],
-      "inherit": true,
       "group": "左侧"
     },
     {
@@ -906,22 +931,25 @@
       "group": "右侧"
     },
     {
-      "path": "TabEdgeRight.tabAlignment",
-      "label": "右侧标签对齐",
+      "path": "TabEdgeRight.tabPlacement",
+      "label": "右侧标签排列",
       "page": "appearance",
       "type": "select",
-      "default": "TopLeft",
+      "default": "Start",
       "options": [
         {
-          "value": "TopLeft",
+          "value": "Start",
           "label": "起始端"
         },
         {
-          "value": "TopRight",
+          "value": "Center",
+          "label": "居中"
+        },
+        {
+          "value": "End",
           "label": "末端"
         }
       ],
-      "inherit": true,
       "group": "右侧"
     },
     {
@@ -1155,22 +1183,25 @@
       "group": "底部"
     },
     {
-      "path": "TabEdgeBottom.tabAlignment",
-      "label": "底部标签对齐",
+      "path": "TabEdgeBottom.tabPlacement",
+      "label": "底部标签排列",
       "page": "appearance",
       "type": "select",
-      "default": "TopLeft",
+      "default": "Start",
       "options": [
         {
-          "value": "TopLeft",
+          "value": "Start",
           "label": "起始端"
         },
         {
-          "value": "TopRight",
+          "value": "Center",
+          "label": "居中"
+        },
+        {
+          "value": "End",
           "label": "末端"
         }
       ],
-      "inherit": true,
       "group": "底部"
     },
     {

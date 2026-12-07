@@ -142,7 +142,12 @@ module IntegratedSettings =
                 let storedKey = themeKey ("TabAppearance."+key)
                 match privateRgb (at theme storedKey) with
                 | Some n -> Some n
-                | None -> privateRgb (at theme key))
+                | None ->
+                    match privateRgb (at theme key) with
+                    | Some n -> Some n
+                    | None ->
+                        let tabKey = "tab" + key.Substring(0,1).ToUpperInvariant() + key.Substring(1)
+                        privateRgb (at theme tabKey))
         let currentThemeColors() = themeColors (appearance Services.program.tabAppearanceInfo)
         let selectionFromColors colors (users: JArray) =
             let preset =
@@ -217,6 +222,11 @@ module IntegratedSettings =
                     if path = "RunAtStartup" then token (Services.settings.getValue("runAtStartup"))
                     elif path.StartsWith("TabAppearance.") then at a (path.Substring(14))
                     elif path.StartsWith("HotKeys.") then token (Services.program.getHotKey(path.Substring(8)))
+                    elif path.StartsWith("TabEdge") && path.EndsWith(".tabPlacement") then
+                        let name = path.Substring(7, path.Length - 20)
+                        match TabEdgeSettings.parseEdgeName name with
+                        | Some edge -> token (TabEdgeSettings.placementOf root edge)
+                        | None -> f.["default"].DeepClone()
                     elif path.StartsWith("TabEdge") then
                         if raw.Type <> JTokenType.Null then raw else f.["default"].DeepClone()
                     elif not (isNull f.["inherit"]) && bool f.["inherit"] then raw
@@ -231,7 +241,7 @@ module IntegratedSettings =
             ensureTrusted()
             let root = Services.settings.root
             let kind,name = selectedColorTheme root
-            obj ["contractVersion",box 1; "values",box (values()); "presets",box (presets());
+            obj ["contractVersion",box 2; "values",box (values()); "presets",box (presets());
                  "customThemes",box (match at root "CustomColorThemes" with :? JArray as a -> normalizedThemes a | _ -> JArray());
                  "selectedTheme",box (obj ["kind",box kind;"name",box name]);
                  "revision",box (revision root); "disabled",box Services.program.isDisabled]
@@ -318,7 +328,7 @@ module IntegratedSettings =
                     for c in changes do
                         let path = str c.["path"]
                         if path.StartsWith("TabAppearance.") && (fields() |> Array.exists(fun f -> str f.["path"] = path && str f.["type"] = "color")) then
-                            theme.[path.Substring(14)] <- c.["value"].DeepClone()
+                            put theme (path.Substring(14)) c.["value"]
                     let colors = themeColors theme
                     let kind,name = validateThemeSelection root p colors
                     persistThemeSelection root kind name colors

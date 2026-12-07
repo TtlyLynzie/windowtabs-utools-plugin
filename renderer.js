@@ -236,7 +236,7 @@
       }},label)));
   }
   function isCommonAppearanceField(f) {
-    return ['TabEdges','TabPositionByDefault','TabVerticalDirection','HideTabsWhenDownByDefault'].includes(f.path) ||
+    return ['TabEdges','TabEdgeTop.tabPlacement','TabEdgeLeft.tabPlacement','TabEdgeRight.tabPlacement','TabEdgeBottom.tabPlacement','TabVerticalDirection','HideTabsWhenDownByDefault'].includes(f.path) ||
       /(?:tabShape|tabHeight|tabMaxWidth|hideTabsWhenDownByDefault)$/.test(f.path);
   }
   function settingsPage() {
