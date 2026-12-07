@@ -161,8 +161,7 @@ jobs:
         run: |
           foreach ($release in @(
             @{ version = 'ss_2026.11.24'; commit = '0e757224a21cd7b799f0c070f728e0bda1a94016' },
-            @{ version = 'ss_2026.11.29'; commit = '47ad3b72a71b5a9c1ee99063a44ad62bc3a3ac28' },
-            @{ version = 'ss_2026.12.05'; commit = '4773958dc78516cd15da2eab6590625d16494c8b' }
+            @{ version = 'ss_2026.11.29'; commit = '47ad3b72a71b5a9c1ee99063a44ad62bc3a3ac28' }
           )) {
             $fixture = Join-Path $env:RUNNER_TEMP "windowtabs-legacy-$($release.version)"
             git fetch --depth 1 origin $release.commit

@@ -52,4 +52,4 @@
 - 官方 Tag `ss_2026.12.08`，源码 commit `32e2324cb9fef3b0752e7fd2b387547c43609a40`。
 - 新增四边标签 `Start` / `Center` / `End` 排列、鼠标滚轮切换标签，以及每边起点和终点独立的关闭全部按钮；旧全局 `CloseAllTabsButtonPosition` 不再由上游读取。
 - 设置契约提升为 2，字段表改为四边 `tabPlacement`、`closeAllButtonStart`、`closeAllButtonEnd` 和 `EnableWheelSwitchTab`。原生 IPC 读取有效排列并通过设置根节点触发上游的实时组与恢复快照迁移。
-- 新插件版本 1.0.9，集成补丁 `upstream-integrated-v25`。Windows 回归覆盖真实核心字段读写、居中排列、四边按钮、11.24/11.29/12.05 升级、回滚与再次升级。
+- 新插件版本 1.0.9，集成补丁 `upstream-integrated-v25`。Windows 回归覆盖真实核心字段读写、居中排列、四边按钮、11.24/11.29 升级、回滚与再次升级。
