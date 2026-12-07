@@ -296,7 +296,7 @@ module IntegratedSettings =
             | "settingsApply" ->
                 ensureTrusted()
                 let current = values()
-                let root = Services.settings.root
+                let mutable root = Services.settings.root
                 let changes = p.["changes"] :?> JArray
                 let seen = Collections.Generic.HashSet<string>()
                 // Validate the entire batch and every before-value before any mutation.
@@ -309,7 +309,13 @@ module IntegratedSettings =
                     | None -> fail "INVALID_SETTING" "Unknown setting."
                     | Some f -> validate f c.["value"]
                     if not (JToken.DeepEquals(current.[path], c.["before"])) then fail "SETTINGS_CONFLICT" path
-                    if path <> "RunAtStartup" then pathPut root path c.["value"]
+                    if path <> "RunAtStartup" then
+                        if path.StartsWith("TabEdge") && path.EndsWith(".tabPlacement") then
+                            let name = path.Substring(7, path.Length - 20)
+                            match TabEdgeSettings.parseEdgeName name with
+                            | Some edge -> root <- TabEdgeSettings.withPlacement root edge (str c.["value"])
+                            | None -> fail "INVALID_SETTING" path
+                        else pathPut root path c.["value"]
                 if changes |> Seq.exists(fun c -> str c.["path"] = "SnapTabMarginMode" || str c.["path"] = "SnapDetectionMode") then
                     let margin = str (pathGet root "SnapTabMarginMode")
                     let detection = str (pathGet root "SnapDetectionMode")
