@@ -555,7 +555,7 @@ index a486d3f..e2893ae 100755
 +            // The same notifications as the native editors, after persistence.
 +            let fields, _ = snapshot.value.Value
 +            for KeyValue(key, value) in fields do settingChangedEvent.Trigger(key, value)
-+            TabEdgeSettings.changed.Trigger()
++            TabEdgeSettings.changed.Trigger(value)
          member _.activePath = this.settings |> ignore; cachedPath.Value
          member _.transferSettings(toExe, move) =
              let appData, exe = PortableSettings.appDataPath(), PortableSettings.exePath()
