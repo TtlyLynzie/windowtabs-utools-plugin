@@ -38,6 +38,15 @@ const require = createRequire(import.meta.url);
 const M = require(resolve(root, "settings-model.js"));
 const schema = JSON.parse(readFileSync(resolve(root, "settings-schema.json"), "utf8"));
 assert.equal(schema.contractVersion, 2);
+for (const [path, value] of Object.entries({
+  ToolButtonsPosition: "first",
+  ToolButtonsGroupMenu: false,
+  ToolButtonsCloseAll: true,
+  HideGroupItemsInTabMenu: false,
+  AnchorTabMenus: true
+})) {
+  assert.equal(schema.fields.find(field => field.path === path)?.default, value, `missing or changed upstream setting ${path}`);
+}
 const values = Object.fromEntries(schema.fields.map(field => [field.path, field.default]));
 const snapshot = { contractVersion: schema.contractVersion, values, revision: "r1", presets: [], customThemes: [] };
 const draft = new M.Draft(schema, snapshot);

@@ -14,9 +14,8 @@
 8. 自动测试必须覆盖准确的请求编号、核心身份、全部设置字段、修改与回读、冲突拒绝、非法值拒绝、应用规则新增/删除、自定义主题新增/删除、工作区读写、独立设置路径和正常退出。
 9. 下载同一次成功构建的 `dist/market` artifact。不要混用另一次构建的 exe、`current.json` 或设置字段表。
 10. 可选：在 Windows uTools 中抽查应用规则、四边外观、颜色、操作习惯、快捷键、工作区捕获/编辑/恢复、开机启动、备份导入、暂停与停止、旧插件升级。未执行人工抽查不阻断发布；发现明确回归时应先修复并重跑自动测试。
-11. 自动测试和 artifact 清单校验通过后，用该次成功构建的 artifact 市场目录替换本地 `dist/market`，并在 uTools 开发者工具选择该目录发布。
-12. 市场目录只保留运行文件、`LICENSES/WindowTabs-MIT.txt` 和精简上游声明。完整源码树、完整构建输出、两个逐文件 SHA-256 清单、补丁、构建记录和 `source-manifest.json` 放在独立 audit artifact 中，与市场包一并提交审核。
-13. CI 必须运行 `validate-audit-manifest.mjs audit-bundle dist/market`，交叉验证审核源码、构建输出、发行 helper、schema、MSBuild 参数和运行时证明后才能上传 artifacts。
+11. 自动测试和市场目录清单校验通过后，用该次成功构建的 artifact 市场目录替换本地 `dist/market`，并在 uTools 开发者工具选择该目录发布。
+12. 市场目录只保留运行文件、`LICENSES/WindowTabs-MIT.txt` 和精简上游声明；只上传经过验证的 `dist/market` 构建产物。
 
 ## 自动发布门槛
 

@@ -59,7 +59,7 @@ windowtabs-utools-plugin/helper/
 
 ### 无 Windows 电脑时的构建
 
-`.github/workflows/build-plugin.yml` 使用 GitHub Actions 的 `windows-latest` runner 自动完成以下工作：读取 `build/core-manifest.json`、下载指定 WindowTabs tag、应用 IPC 补丁和 updater-disable 补丁、恢复 NuGet 包、编译带 IPC 的核心、生成 `helper/current.json`，运行真实核心测试，并交叉校验市场包与独立源码审核包。审核包包含完整补丁后源码、完整构建输出、逐文件 SHA-256、MSBuild 版本和参数。将本目录作为 GitHub 仓库后，在 Actions 页面手动运行工作流即可，不需要本地 Windows 电脑。
+`.github/workflows/build-plugin.yml` 使用 GitHub Actions 的 `windows-latest` runner 自动完成以下工作：读取 `build/core-manifest.json`、下载指定 WindowTabs tag、应用 IPC 补丁和 updater-disable 补丁、恢复 NuGet 包、编译带 IPC 的核心、生成 `helper/current.json`，运行真实核心测试并生成经过校验的市场目录 artifact。将本目录作为 GitHub 仓库后，在 Actions 页面手动运行工作流即可，不需要本地 Windows 电脑。
 
 如果用户已有旧版插件缓存，插件启动时会比较 SHA-256 并自动同步 `current.json` 指向的新核心。只有在核心不支持 IPC 或校验失败时，插件才会进入兼容模式。
 

@@ -1,7 +1,50 @@
 {
   "contractVersion": 2,
-  "upstream": "ss_2026.12.08",
+  "upstream": "ss_2026.12.11",
   "fields": [
+    {
+      "path": "ToolButtonsPosition",
+      "label": "组工具按钮显示位置",
+      "page": "appearance",
+      "type": "select",
+      "default": "first",
+      "options": [
+        { "value": "none", "label": "隐藏" },
+        { "value": "first", "label": "首个有标签的边" },
+        { "value": "Top", "label": "顶部" },
+        { "value": "Left", "label": "左侧" },
+        { "value": "Right", "label": "右侧" },
+        { "value": "Bottom", "label": "底部" }
+      ]
+    },
+    {
+      "path": "ToolButtonsGroupMenu",
+      "label": "显示组操作按钮",
+      "page": "appearance",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "ToolButtonsCloseAll",
+      "label": "显示关闭全部标签按钮",
+      "page": "appearance",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "path": "HideGroupItemsInTabMenu",
+      "label": "在标签菜单中隐藏组操作项",
+      "page": "behavior",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "AnchorTabMenus",
+      "label": "菜单显示在标签或按钮角落",
+      "page": "behavior",
+      "type": "boolean",
+      "default": true
+    },
     {
       "path": "SnapDetectionMode",
       "label": "检测窗口吸附的方式",

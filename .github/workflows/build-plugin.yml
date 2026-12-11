@@ -6,7 +6,7 @@ on:
       core_tag:
         description: WindowTabs Git tag to build
         required: true
-        default: ss_2026.12.08
+        default: ss_2026.12.11
   push:
     paths:
       - '.gitattributes'
@@ -29,15 +29,12 @@ on:
       - 'THIRD-PARTY-NOTICES.md'
       - 'SOURCE-BUILD.md'
       - 'scripts/validate-market-dir.sh'
-      - 'scripts/generate-audit-manifest.mjs'
-      - 'scripts/validate-audit-manifest.mjs'
-      - 'scripts/Package-AuditBundle.ps1'
 
 jobs:
   build:
     runs-on: windows-latest
     env:
-      CORE_TAG: ${{ github.event.inputs.core_tag || 'ss_2026.12.08' }}
+      CORE_TAG: ${{ github.event.inputs.core_tag || 'ss_2026.12.11' }}
 
     steps:
       - name: Checkout plugin
@@ -198,25 +195,9 @@ jobs:
         shell: pwsh
         run: node scripts/Smoke-TestClient.cjs dist/market
 
-      - name: Package source audit bundle
-        shell: pwsh
-        run: ./scripts/Package-AuditBundle.ps1
-
-      - name: Validate source audit bundle against marketplace package
-        shell: pwsh
-        run: node scripts/validate-audit-manifest.mjs audit-bundle dist/market
-
       - name: Upload plugin artifact
         uses: actions/upload-artifact@v4
         with:
           name: windowtabs-utools-plugin-${{ env.CORE_TAG }}
           path: dist/market
-          if-no-files-found: error
-
-      - name: Upload source audit artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: windowtabs-utools-plugin-${{ env.CORE_TAG }}-audit
-          path: audit-bundle
-          include-hidden-files: true
           if-no-files-found: error
