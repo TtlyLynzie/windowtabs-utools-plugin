@@ -460,11 +460,11 @@ index 5781943..e4fee22 100755
 +++ b/WtProgram/Program.fs
 @@ -4536,7 +4536,7 @@ type Program() as this =
              this.updateAppWindows()
-
-
+             
+ 
 -    member this.run(plugins:List2<IPlugin>) =
 +    member this.run(ipcPipe: string option, plugins:List2<IPlugin>) =
-
+ 
          // Initialize localization with language setting
          let language =
 @@ -4583,7 +4583,17 @@ type Program() as this =
@@ -483,9 +483,9 @@ index 5781943..e4fee22 100755
 +                server.Start()
 +                Some server
 +            | None -> None
-
+ 
          plugins.iter <| fun p -> p.init()
-
+ 
 @@ -4600,6 +4610,7 @@ type Program() as this =
          | _ -> ()
  #endif
@@ -502,10 +502,10 @@ index 5781943..e4fee22 100755
 +            if not restarting && (WindowTabsIpc.pipeArgument argv).IsNone then
                  MessageBox.Show("Another instance of WindowTabs is running, please close it before running this instance.", "WindowTabs is already running.").ignore
              exit(0)
-
+ 
 @@ -4702,11 +4713,12 @@ let main argv =
          with _ -> ()
-
+ 
      TaskbarAppId.startRecovery()
 +    let ipcPipe = WindowTabsIpc.pipeArgument argv
      let program = Program()
@@ -531,7 +531,7 @@ index a486d3f..e2893ae 100755
 -                else RemovedSettings.remove settingsJson |> normalizeColorNames
 +                else RemovedSettings.remove settingsJson |> normalizeColorNames |> withForwardButtonColors |> withLegacyColorNames
              this.settingsString <- Some(toSave.ToString())
-
+ 
      member this.defaultTabAppearance =
 @@ -923,7 +923,7 @@ type Settings(isStandAlone) as this =
                          version = settingsJson.getString("Version").def(String.Empty)
@@ -544,7 +544,7 @@ index a486d3f..e2893ae 100755
                                      if isNull (appearanceObject.Property(rightKey)) then
 @@ -1097,6 +1097,16 @@ type Settings(isStandAlone) as this =
              this.settingsJson <- settingsJson
-
+ 
      interface ISettings with
 +        member _.trusted = this.settings |> ignore; not settingsUntrusted
 +        member _.commitRoot(value) =
@@ -2289,7 +2289,7 @@ index 695799e..e5e366f 100755
 @@ -38,6 +38,51 @@ module JObjectHelper =
              | _ -> ()
          result
-
+ 
 +    // Old cores rebuild TabAppearance and discard unknown button fields. A
 +    // root-level copy survives those writes and supplies missing colors on return.
 +    let withForwardButtonColors (source: JObject) =
@@ -2344,7 +2344,7 @@ index 1fa9049..da6a6c8 100644
 +++ b/WtProgram/Shared/PortableSettings.fs
 @@ -8,7 +8,13 @@ module PortableSettings =
          if appDataExists || not exeExists then appData else exe
-
+ 
      let appDataPath() =
 -        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WindowTabs", "WindowTabsSettings.json")
 +        let prefix = "--windowtabs-settings="
@@ -2356,13 +2356,13 @@ index 1fa9049..da6a6c8 100644
 +        | None -> Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WindowTabs", "WindowTabsSettings.json")
      let exePath() = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "WindowTabsSettings.json")
      let legacyPath (appData: string) = Path.ChangeExtension(appData, ".txt")
-
+ 
 diff --git a/WtProgram/Shared/ProgramTypes.fs b/WtProgram/Shared/ProgramTypes.fs
 index d75692b..8eaced3 100755
 --- a/WtProgram/Shared/ProgramTypes.fs
 +++ b/WtProgram/Shared/ProgramTypes.fs
 @@ -75,6 +75,8 @@ type ILicenseManager =
-
+ 
  type ISettings =
      abstract member activePath : string
 +    abstract member trusted : bool
@@ -2382,7 +2382,7 @@ index f1427f8..35c1b58 100644
 +            if args.Length > 0 then link.SetArguments(args |> Array.map(fun arg -> "\"" + arg.Replace("\"", "") + "\"") |> String.concat " ")
              link.SetWorkingDirectory(Path.GetDirectoryName(Path.GetFullPath(exe)))
              file.Save(path, true)))
-
+ 
 diff --git a/WtProgram/WindowTabsIpc.fs b/WtProgram/WindowTabsIpc.fs
 new file mode 100644
 index 0000000..baf2a33
@@ -2703,14 +2703,14 @@ index 198c3b4..d67393c 100755
 +    let mutable restoredWindows = 0
 +    let mutable restoreErrors = 0
 +    let mutable restoreRequested = 0
-
+ 
      do
          Observable.init(this)
-
+ 
 +    member this.restoreProgress = restoring, restoredWindows, restoreRequested, restoreErrors
      member this.workspaces =  _workspaces.list
      member this.workspaceAdded = workspaceAddedEvt.Publish
-
+ 
 @@ -546,6 +550,9 @@ type WorkspaceModel() as this =
              workspace.children.collect(fun g -> (g?windows : List2<Dynamic>).map(fun w -> w?title : string)).list
          let release = Services.program.beginWorkspaceRestore()
