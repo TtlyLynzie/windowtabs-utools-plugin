@@ -1,6 +1,6 @@
 {
   "contractVersion": 2,
-  "upstream": "ss_2026.12.11",
+  "upstream": "ss_2026.12.15",
   "fields": [
     {
       "path": "ToolButtonsPosition",
@@ -24,6 +24,10 @@
       "type": "boolean",
       "default": false
     },
+    { "path": "ToolButtonsSettings", "label": "显示设置按钮", "page": "appearance", "type": "boolean", "default": false },
+    { "path": "ToolButtonsSnapLeft", "label": "显示向左吸附按钮", "page": "appearance", "type": "boolean", "default": false },
+    { "path": "ToolButtonsSnapRight", "label": "显示向右吸附按钮", "page": "appearance", "type": "boolean", "default": false },
+    { "path": "SnapButtonMoveCursor", "label": "吸附后移动鼠标光标", "page": "behavior", "type": "boolean", "default": true },
     {
       "path": "ToolButtonsCloseAll",
       "label": "显示关闭全部标签按钮",
@@ -1520,6 +1524,9 @@
       "min": 0,
       "max": 2047
     },
+    { "path": "HotKeys.closeAllTabs", "label": "关闭全部标签", "page": "shortcuts", "type": "hotkey", "default": 0, "min": 0, "max": 8191 },
+    { "path": "HotKeys.stepSnapLeft", "label": "向左逐级吸附", "page": "shortcuts", "type": "hotkey", "default": 6949, "min": 0, "max": 8191 },
+    { "path": "HotKeys.stepSnapRight", "label": "向右逐级吸附", "page": "shortcuts", "type": "hotkey", "default": 6951, "min": 0, "max": 8191 },
     {
       "path": "HotKeys.activateTab1",
       "label": "切换到第 1 个标签",

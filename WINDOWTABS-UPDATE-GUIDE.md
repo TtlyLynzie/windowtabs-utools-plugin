@@ -1,6 +1,6 @@
 # WindowTabs 上游版本更新指南
 
-用户只通过 uTools 应用市场安装和更新插件。发布时在 uTools 开发者工具选择 `dist/market`；不以离线安装包作为用户分发方式，也不要求用户安装或运行单独的 WindowTabs。
+用户通过 uTools 应用市场安装和更新插件。发布时在 uTools 开发者工具选择 `dist/market`；不要求用户另行安装或运行单独的 WindowTabs。
 
 ## 每次更新的执行步骤
 
@@ -25,7 +25,7 @@
 
 ## 可直接交给 Codex 的更新 Prompt
 
-> 请把此工作区的 WindowTabs uTools 插件同步到 GitHub 官方仓库 `standard-software/WindowTabs` 的最新正式版本。用户只通过 uTools 应用市场安装，不考虑以离线安装包分发，也不能要求用户另行安装 WindowTabs。请先读取 `WINDOWTABS-UPDATE-GUIDE.md`、`build/core-manifest.json` 和现有集成补丁；比较新旧官方 Tag，核对所有有效设置、默认值、应用规则、主题、快捷键、工作区、开机启动和数据格式。把 uTools 内置中文设置界面与原生 IPC 契约同步到新版，生成可在干净官方 Tag 上重放的新补丁，并更新唯一 patchId、核心 buildId、字段表、测试和文档。使用 GitHub Actions 的 Windows 环境编译；用隔离设置文件完成真实 exe 的设置读写、冲突、非法值、应用规则、主题、工作区和退出测试。自动测试通过后生成只含一个最新核心和必要资源的 `dist/market` artifact，并核对 exe SHA-256、schema SHA-256、运行时测试证明和清单完全一致。保留当前可用的 `dist/market`，直到新版通过全部自动测试；Windows uTools 人工抽查为可选项。完成后告诉我新版本、构建链接、验证结果和市场目录内容。
+> 请把此工作区的 WindowTabs uTools 插件同步到 GitHub 官方仓库 `standard-software/WindowTabs` 的最新正式版本。请先读取 `WINDOWTABS-UPDATE-GUIDE.md`、`build/core-manifest.json` 和现有集成补丁；比较新旧官方 Tag，核对所有有效设置、默认值、应用规则、主题、快捷键、工作区、开机启动和数据格式。把 uTools 内置中文设置界面与原生 IPC 契约同步到新版，生成可在干净官方 Tag 上重放的新补丁，并更新唯一 patchId、核心 buildId、字段表、测试和文档。使用 GitHub Actions 的 Windows 环境编译；用隔离设置文件完成真实 exe 的设置读写、冲突、非法值、应用规则、主题、工作区和退出测试。自动测试通过后生成只含一个最新核心和必要资源的 `dist/market` artifact，并核对 exe SHA-256、schema SHA-256、运行时测试证明和清单完全一致。保留当前可用的 `dist/market`，直到新版通过全部自动测试；Windows uTools 人工抽查为可选项。完成后告诉我新版本、构建链接、验证结果和市场目录内容。
 
 ## 已知回归记录
 
@@ -52,3 +52,9 @@
 - 新增四边标签 `Start` / `Center` / `End` 排列、鼠标滚轮切换标签，以及每边起点和终点独立的关闭全部按钮；旧全局 `CloseAllTabsButtonPosition` 不再由上游读取。
 - 设置契约提升为 2，字段表改为四边 `tabPlacement`、`closeAllButtonStart`、`closeAllButtonEnd` 和 `EnableWheelSwitchTab`。原生 IPC 读取有效排列并通过设置根节点触发上游的实时组与恢复快照迁移。
 - 新插件版本 1.0.9，集成补丁 `upstream-integrated-v25`。Windows 回归覆盖真实核心字段读写、居中排列、四边按钮、11.24/11.29 升级、回滚与再次升级。
+
+## ss_2026.12.15 集成核对
+
+- 官方 Tag `ss_2026.12.15`，源码 commit `b1cb3e14c2b8ff8f258b8d58e43b146958653ebe`。
+- 新增组工具按钮中的设置、左右吸附按钮与吸附后光标移动设置，以及关闭全部和逐级吸附快捷键；字段表与原生 IPC 同步，契约版本保持 2。
+- 集成补丁 `upstream-integrated-v27` 已在干净 Tag 上重放；市场目录须以同一次 Windows 构建、升级与回滚测试通过的 artifact 为准。

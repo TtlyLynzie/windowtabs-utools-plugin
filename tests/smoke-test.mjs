@@ -30,8 +30,8 @@ assert.match(renderer, /settingsSnapshot/);
 assert.match(renderer, /workspaceRestoreStatus/);
 assert.doesNotMatch(renderer, /openSettings/);
 assert.match(preload, /JSON\.parse\(line\.replace\(\/\^\\uFEFF\//, "preload.js must tolerate a UTF-8 BOM");
-assert.match(preload, /PLUGIN_VERSION = "1\.0\.9"/);
-assert.equal(manifest.version, "1.0.9");
+assert.match(preload, /PLUGIN_VERSION = "1\.1\.1"/);
+assert.equal(manifest.version, "1.1.1");
 assert.match(renderer, /standard-software\/WindowTabs/);
 
 const require = createRequire(import.meta.url);
@@ -41,6 +41,13 @@ assert.equal(schema.contractVersion, 2);
 for (const [path, value] of Object.entries({
   ToolButtonsPosition: "first",
   ToolButtonsGroupMenu: false,
+  ToolButtonsSettings: false,
+  ToolButtonsSnapLeft: false,
+  ToolButtonsSnapRight: false,
+  SnapButtonMoveCursor: true,
+  "HotKeys.closeAllTabs": 0,
+  "HotKeys.stepSnapLeft": 6949,
+  "HotKeys.stepSnapRight": 6951,
   ToolButtonsCloseAll: true,
   HideGroupItemsInTabMenu: false,
   AnchorTabMenus: true

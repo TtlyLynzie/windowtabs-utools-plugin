@@ -57,7 +57,8 @@ module WindowTabsIpc =
            "ChangeTabPositionOnSnap"; "SnapDetectionMode"
            "CloseAllTabsButtonMode"; "SnapOnDragDetach"; "TabAppearance"
            "AnchorTabMenus"; "ToolButtonsPosition"; "ToolButtonsGroupMenu"
-           "ToolButtonsCloseAll"; "HideGroupItemsInTabMenu"
+           "ToolButtonsSettings"; "ToolButtonsSnapLeft"; "ToolButtonsSnapRight"
+           "ToolButtonsCloseAll"; "SnapButtonMoveCursor"; "HideGroupItemsInTabMenu"
            "IsDisabled"; "EnableDarkMode" |]
 
     let private makeObject (properties: JProperty array) = JObject(properties)
