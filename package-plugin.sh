@@ -27,11 +27,12 @@ cp "$ROOT_DIR/plugin.json" "$ROOT_DIR/index.html" "$ROOT_DIR/renderer.js" \
 
 mkdir -p "$STAGE_DIR/LICENSES"
 cp "$ROOT_DIR/LICENSES/WindowTabs-MIT.txt" "$STAGE_DIR/LICENSES/"
-cat > "$STAGE_DIR/UPSTREAM-NOTICE.txt" <<'EOF'
+UPSTREAM_TAG="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8").replace(/^\uFEFF/, "")).sourceTag' "$ROOT_DIR/helper/current.json")"
+cat > "$STAGE_DIR/UPSTREAM-NOTICE.txt" <<EOF
 WindowTabs
 Copyright (c) 2018 Maurice Flanagan
 MIT License: LICENSES/WindowTabs-MIT.txt
-Upstream base: standard-software/WindowTabs ss_2026.12.08
+Upstream base: standard-software/WindowTabs $UPSTREAM_TAG
 This helper is rebuilt from the pinned upstream source plus the audited IPC
 and updater-disable patches. Runtime update checks and downloads are disabled.
 EOF
