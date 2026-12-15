@@ -18,6 +18,16 @@ async function main() {
   const settingsPath = path.join(temporary, "WindowTabsSettings.json");
   const { PipeClient } = loadPreload(root);
   const client = new PipeClient(pipeName);
+  async function updateThemes(items, revision, themeSelection) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        return await client.request("themesUpdate", {items, revision, ...(themeSelection ? {themeSelection} : {})}, 8000);
+      } catch (error) {
+        if (error.code !== "SETTINGS_CONFLICT" || attempt === 2) throw error;
+        revision = (await client.request("settingsSnapshot", {}, 8000)).revision;
+      }
+    }
+  }
   const child = spawn(path.join(coreDirectory, "WindowTabs.exe"),
     [`--windowtabs-ipc-pipe=${pipeName}`, `--windowtabs-settings=${settingsPath}`], {
     cwd: coreDirectory, windowsHide: true, stdio: ["ignore", "pipe", "pipe"]
@@ -106,15 +116,7 @@ async function main() {
       const key = name.startsWith("tab") ? name[3].toLowerCase()+name.slice(4) : name;
       theme[key] = (parseInt(initial.values[field.path], 16) | 0xff000000);
     }
-    let themeRevision = afterApps.revision;
-    let themed;
-    try {
-      themed = await client.request("themesUpdate", {items:[theme],revision:themeRevision}, 8000);
-    } catch (error) {
-      if (error.code !== "SETTINGS_CONFLICT") throw error;
-      themeRevision = (await client.request("settingsSnapshot", {}, 8000)).revision;
-      themed = await client.request("themesUpdate", {items:[theme],revision:themeRevision}, 8000);
-    }
+    const themed = await updateThemes([theme], afterApps.revision);
     assert.equal(themed.customThemes.length, 1, "custom theme must round-trip");
     const userThemeChanges = schema.fields.filter(field => field.type === "color").map(field => {
       const name=field.path.slice("TabAppearance.".length);
@@ -125,9 +127,9 @@ async function main() {
     const selectedUser = await client.request("settingsApply", {changes:userThemeChanges,themeSelection:{kind:"User",name:theme.name}}, 8000);
     assert.deepEqual(selectedUser.selectedTheme,{kind:"User",name:theme.name},"named custom theme selection must persist");
     const renamedTheme={...theme,name:"Runtime smoke renamed theme"};
-    const renamed=await client.request("themesUpdate",{items:[renamedTheme],revision:selectedUser.revision,themeSelection:{kind:"User",name:renamedTheme.name}},8000);
+    const renamed=await updateThemes([renamedTheme],selectedUser.revision,{kind:"User",name:renamedTheme.name});
     assert.deepEqual(renamed.selectedTheme,{kind:"User",name:renamedTheme.name},"renaming selected theme must update saved theme name");
-    const themesCleared = await client.request("themesUpdate", {items:[],revision:renamed.revision}, 8000);
+    const themesCleared = await updateThemes([], renamed.revision);
     assert.equal(themesCleared.customThemes.length, 0);
     assert.deepEqual(themesCleared.selectedTheme,{kind:"Custom",name:""},"deleting selected theme must preserve it as Custom");
     for (const field of schema.fields.filter(field=>field.type==="color"))
