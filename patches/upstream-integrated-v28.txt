@@ -260,7 +260,7 @@ index 0000000..ef4fd7f
 +            if str parameters.["revision"] <> revision Services.settings.root then fail "SETTINGS_CONFLICT" "Settings changed since they were loaded."
 +        let applications() =
 +            let os = OS()
-+            let live = Services.program.appWindows.list |> List.choose(fun h ->
++            let live = Services.program.appWindowRows.list |> List.choose(fun (h, _, _) ->
 +                try let w = os.windowFromHwnd h in if w.isWindow then Some(w.pid.processPath,w) else None with _ -> None)
 +            let paths = (Services.program.getAllConfiguredProcessPaths().list @ (live |> List.map fst)) |> List.distinct
 +            let apps = JArray()
@@ -397,7 +397,7 @@ index 0000000..ef4fd7f
 +                applications()
 +            | "windowUpdate" ->
 +                let hwnd = IntPtr(Int64.Parse(str p.["id"]))
-+                if not (Services.program.appWindows.list |> List.contains hwnd) then fail "WINDOW_CLOSED" "The window closed."
++                if not (Services.program.appWindowRows.list |> List.exists(fun (h, _, _) -> h = hwnd)) then fail "WINDOW_CLOSED" "The window closed."
 +                let path = (OS().windowFromHwnd hwnd).pid.processPath
 +                if not (Services.filter.getIsTabbingEnabledForProcess path) then fail "APP_DISABLED" "Enable tabs for this application first."
 +                Services.filter.setIsTabbingEnabledForWindows (List2([hwnd])) (bool p.["enabled"])
