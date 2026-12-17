@@ -254,7 +254,10 @@
     if(page==='appearance'&&appearanceMode==='layout') {
       const common=fs.filter(isCommonAppearanceField),advanced=fs.filter(f=>!isCommonAppearanceField(f));
       if(common.length)sections.push({label:'常用外观',rows:common.map(fieldRow)});
-      if(advanced.length)sections.push({label:'更多布局选项',rows:advanced.map(fieldRow),advanced:true});
+      // Layout controls are all first-class settings. Keep them visible so users
+      // do not have to open a collapsed "更多布局选项" section to find edge
+      // buttons, tool buttons, and per-edge behavior.
+      if(advanced.length)sections.push({label:'其他布局设置',rows:advanced.map(fieldRow)});
     } else {
       const groups=new Map();
       for(const f of fs){const name=f.group||({general:'日常使用',behavior:'窗口与标签',shortcuts:'快捷键',colors:'标签状态'}[f.page])||'设置';if(!groups.has(name))groups.set(name,[]);groups.get(name).push(fieldRow(f));}

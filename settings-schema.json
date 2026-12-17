@@ -1,6 +1,6 @@
 {
   "contractVersion": 2,
-  "upstream": "ss_2026.12.15",
+  "upstream": "ss_2026.12.16",
   "fields": [
     {
       "path": "ToolButtonsPosition",
