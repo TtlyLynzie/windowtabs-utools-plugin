@@ -59,11 +59,12 @@ async function main() {
     const schema = JSON.parse(fs.readFileSync(path.join(root, "settings-schema.json"), "utf8"));
     const schemaSha256 = createHash("sha256").update(fs.readFileSync(path.join(root, "settings-schema.json"))).digest("hex");
     const initial = await client.request("settingsSnapshot", {}, 8000);
-    assert.equal(initial.contractVersion, 2);
+    assert.equal(initial.contractVersion, 3);
     assert.deepEqual(Object.keys(initial.values).sort(), schema.fields.map(field => field.path).sort());
     for (const key of ["SnapDetectionMode", "CloseAllTabsButtonMode", "TabEdgeTop.addTabButton",
       "TabEdgeTop.closeAllButtonStart", "TabEdgeTop.closeAllButtonEnd",
-      "TabEdgeLeft.closeAllButtonStart", "EnableWheelSwitchTab", "TabEdgeTop.tabPlacement"]) {
+      "TabEdgeLeft.closeAllButtonStart", "EnableWheelSwitchTab", "TabEdgeTop.tabPlacement",
+      "ToolButtonItems.SnapUp", "ToolButtonItems.Settings", "TaskbarOrderMode"]) {
       const field = schema.fields.find(item => item.path === key);
       assert.ok(field, `New upstream setting is missing: ${key}`);
       const before = initial.values[key];

@@ -30,27 +30,32 @@ assert.match(renderer, /settingsSnapshot/);
 assert.match(renderer, /workspaceRestoreStatus/);
 assert.doesNotMatch(renderer, /openSettings/);
 assert.match(preload, /JSON\.parse\(line\.replace\(\/\^\\uFEFF\//, "preload.js must tolerate a UTF-8 BOM");
-assert.match(preload, /PLUGIN_VERSION = "1\.1\.2"/);
-assert.equal(manifest.version, "1.1.2");
+assert.match(preload, /PLUGIN_VERSION = "1\.1\.3"/);
+assert.equal(manifest.version, "1.1.3");
 assert.match(renderer, /standard-software\/WindowTabs/);
 
 const require = createRequire(import.meta.url);
 const M = require(resolve(root, "settings-model.js"));
 const schema = JSON.parse(readFileSync(resolve(root, "settings-schema.json"), "utf8"));
-assert.equal(schema.contractVersion, 2);
+assert.equal(schema.contractVersion, 3);
 for (const [path, value] of Object.entries({
   ToolButtonsPosition: "first",
-  ToolButtonsGroupMenu: false,
-  ToolButtonsSettings: false,
-  ToolButtonsSnapLeft: false,
-  ToolButtonsSnapRight: false,
+  "ToolButtonItems.GroupMenu": false,
+  "ToolButtonItems.Settings": true,
+  "ToolButtonItems.SnapLeft": true,
+  "ToolButtonItems.SnapRight": true,
+  "ToolButtonItems.SnapUp": false,
+  "ToolButtonItems.SnapMaximize": false,
+  "ToolButtonItems.CloseAll": true,
+  TaskbarOrderMode: "position",
   SnapButtonMoveCursor: true,
   "HotKeys.closeAllTabs": 0,
   "HotKeys.stepSnapLeft": 6949,
   "HotKeys.stepSnapRight": 6951,
-  ToolButtonsCloseAll: true,
-  HideGroupItemsInTabMenu: false,
-  AnchorTabMenus: true
+  "HotKeys.stepSnapUp": 6950,
+  "HotKeys.stepSnapDown": 6952,
+  "HotKeys.snapTopLeft": 0,
+  HideGroupItemsInTabMenu: false
 })) {
   assert.equal(schema.fields.find(field => field.path === path)?.default, value, `missing or changed upstream setting ${path}`);
 }
