@@ -57,10 +57,10 @@ async function main() {
     const color = "123456";
     await run(oldMarket, oldManifest, "old", async client => {
       const snapshot = await client.request("settingsSnapshot");
-      original = snapshot.values.HideInactiveTabs;
+      original = snapshot.values.GroupTaskbarButtons;
       const changed = !original;
-      const saved = await client.request("settingsApply", {changes:[{path:"HideInactiveTabs",before:original,value:changed}]});
-      assert.equal(saved.values.HideInactiveTabs, changed);
+      const saved = await client.request("settingsApply", {changes:[{path:"GroupTaskbarButtons",before:original,value:changed}]});
+      assert.equal(saved.values.GroupTaskbarButtons, changed);
       await client.request("settingsApply", {changes:[{path:"TabAppearance.tabInactiveTabColor",before:saved.values["TabAppearance.tabInactiveTabColor"],value:color}]});
       const snapshotWithColor = await client.request("settingsSnapshot");
       const theme = {name:"Legacy migration theme"};
@@ -73,7 +73,7 @@ async function main() {
     });
     await run(root, newManifest, "upgrade", async client => {
       const snapshot = await client.request("settingsSnapshot");
-      assert.equal(snapshot.values.HideInactiveTabs, !original, "upgrade lost old settings");
+      assert.equal(snapshot.values.GroupTaskbarButtons, !original, "upgrade lost old settings");
       assert.equal(snapshot.values.SnapDetectionMode, "windowtabs", "new field migration failed");
       assert.equal(snapshot.values["TabAppearance.tabNormalTabColor"], color, "legacy color migration failed");
       assert.equal(snapshot.customThemes.length,1);
@@ -102,7 +102,7 @@ async function main() {
     });
     await run(oldMarket, oldManifest, "rollback", async client => {
       const snapshot = await client.request("settingsSnapshot");
-      assert.equal(snapshot.values.HideInactiveTabs, !original, "rollback could not read old setting");
+      assert.equal(snapshot.values.GroupTaskbarButtons, !original, "rollback could not read old setting");
       assert.equal(snapshot.values["TabAppearance.tabInactiveTabColor"], color, "rollback lost legacy colors");
       const dark = snapshot.values.EnableDarkMode;
       const changed = await client.request("settingsApply", {changes:[{path:"EnableDarkMode",before:dark,value:!dark}]});
@@ -110,7 +110,7 @@ async function main() {
     });
     await run(root, newManifest, "reupgrade", async client => {
       const snapshot = await client.request("settingsSnapshot");
-      assert.equal(snapshot.values.HideInactiveTabs, !original);
+      assert.equal(snapshot.values.GroupTaskbarButtons, !original);
       assert.equal(snapshot.values.EnableWheelSwitchTab, true, "rollback lost wheel-switch field");
       assert.equal(snapshot.values["TabEdgeTop.tabPlacement"], "Center", "rollback lost centered placement");
       assert.equal(snapshot.values["TabEdgeLeft.closeAllButtonStart"], true, "rollback lost edge button field");

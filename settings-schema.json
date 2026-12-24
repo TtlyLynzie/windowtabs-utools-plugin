@@ -310,13 +310,6 @@
       "unit": "秒"
     },
     {
-      "path": "HideInactiveTabs",
-      "label": "淡化非当前窗口的标签",
-      "page": "general",
-      "type": "boolean",
-      "default": false
-    },
-    {
       "path": "HideTabsOnFullscreen",
       "label": "全屏时隐藏标签",
       "page": "general",

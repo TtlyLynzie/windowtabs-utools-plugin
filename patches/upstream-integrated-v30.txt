@@ -561,13 +561,13 @@ index e7e05d2..893e97e 100755
              let appData, exe = PortableSettings.appDataPath(), PortableSettings.exePath()
 diff --git a/WtProgram/SettingsSchema.json b/WtProgram/SettingsSchema.json
 new file mode 100644
-index 0000000..2bdfa42
+index 0000000..5e9d50a
 --- /dev/null
 +++ b/WtProgram/SettingsSchema.json
-@@ -0,0 +1,1909 @@
+@@ -0,0 +1,1902 @@
 +{
 +  "contractVersion": 3,
-+  "upstream": "ss_2026.12.22.1",
++  "upstream": "ss_2026.12.24",
 +  "fields": [
 +    {
 +      "path": "ToolButtonsPosition",
@@ -875,13 +875,6 @@ index 0000000..2bdfa42
 +      "max": 10000,
 +      "scale": 1000,
 +      "unit": "秒"
-+    },
-+    {
-+      "path": "HideInactiveTabs",
-+      "label": "淡化非当前窗口的标签",
-+      "page": "general",
-+      "type": "boolean",
-+      "default": false
 +    },
 +    {
 +      "path": "HideTabsOnFullscreen",
@@ -2577,7 +2570,7 @@ index f1427f8..35c1b58 100644
  
 diff --git a/WtProgram/WindowTabsIpc.fs b/WtProgram/WindowTabsIpc.fs
 new file mode 100644
-index 0000000..aaee14c
+index 0000000..ef9cecc
 --- /dev/null
 +++ b/WtProgram/WindowTabsIpc.fs
 @@ -0,0 +1,302 @@
@@ -2630,7 +2623,7 @@ index 0000000..aaee14c
 +
 +    let private exposedSettings =
 +        [| "IncludedPaths"; "ExcludedPaths"; "AutoGroupingPaths"
-+           "HideInactiveTabs"; "GroupTaskbarButtons"; "TaskbarOrderDelayMilliseconds"; "EnableTabbingByDefault"
++           "GroupTaskbarButtons"; "TaskbarOrderDelayMilliseconds"; "EnableTabbingByDefault"
 +           "EnableCtrlNumberHotKey"; "EnableAltNumberHotKey"; "EnableHoverActivate"; "EnableWheelSwitchTab"
 +           "EnableTabPreview"; "TabPreviewDelay"; "TabPreviewSize"
 +           "TabCloseButton"; "TabPinButton"; "TabPositionByDefault"
