@@ -6,7 +6,7 @@ on:
       core_tag:
         description: WindowTabs Git tag to build
         required: true
-        default: ss_2026.12.22.1
+        default: ss_2026.12.24
   push:
     paths:
       - '.gitattributes'
@@ -34,7 +34,7 @@ jobs:
   build:
     runs-on: windows-latest
     env:
-      CORE_TAG: ${{ github.event.inputs.core_tag || 'ss_2026.12.22.1' }}
+      CORE_TAG: ${{ github.event.inputs.core_tag || 'ss_2026.12.24' }}
 
     steps:
       - name: Checkout plugin
