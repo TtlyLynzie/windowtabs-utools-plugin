@@ -3,7 +3,7 @@
   "upstreamReleaseAsset": "WindowTabs.zip",
   "upstreamReleaseSha256": "f662708dfeccb97be68ee05fd3db19373069edb2eb27ffb8abe47a933ba3ca69",
   "patch": "patches/upstream-integrated-v30.txt",
-  "updaterPatch": "patches/upstream-disable-runtime-updater-v4.patch",
+  "updaterPatch": "patches/upstream-disable-runtime-updater-v5.patch",
   "patchId": "upstream-integrated-v30",
   "protocol": 1,
   "ipc": true,
