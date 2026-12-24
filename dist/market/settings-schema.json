@@ -1,7 +1,138 @@
 {
-  "contractVersion": 1,
-  "upstream": "ss_2026.12.03",
+  "contractVersion": 3,
+  "upstream": "ss_2026.12.22.1",
   "fields": [
+    {
+      "path": "ToolButtonsPosition",
+      "label": "组工具按钮显示位置",
+      "page": "appearance",
+      "type": "select",
+      "default": "first",
+      "options": [
+        {
+          "value": "none",
+          "label": "隐藏"
+        },
+        {
+          "value": "first",
+          "label": "首个有标签的边"
+        },
+        {
+          "value": "Top",
+          "label": "顶部"
+        },
+        {
+          "value": "Left",
+          "label": "左侧"
+        },
+        {
+          "value": "Right",
+          "label": "右侧"
+        },
+        {
+          "value": "Bottom",
+          "label": "底部"
+        }
+      ]
+    },
+    {
+      "path": "ToolButtonItems.GroupMenu",
+      "label": "显示组操作按钮",
+      "page": "appearance",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "ToolButtonItems.Settings",
+      "label": "显示设置按钮",
+      "page": "appearance",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "path": "ToolButtonItems.SnapLeft",
+      "label": "显示向左吸附按钮",
+      "page": "appearance",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "path": "ToolButtonItems.SnapRight",
+      "label": "显示向右吸附按钮",
+      "page": "appearance",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "path": "ToolButtonItems.SnapUp",
+      "label": "显示向上吸附按钮",
+      "page": "appearance",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "ToolButtonItems.SnapDown",
+      "label": "显示向下吸附按钮",
+      "page": "appearance",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "ToolButtonItems.SnapTopLeft",
+      "label": "显示左上角吸附按钮",
+      "page": "appearance",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "ToolButtonItems.SnapTopRight",
+      "label": "显示右上角吸附按钮",
+      "page": "appearance",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "ToolButtonItems.SnapBottomLeft",
+      "label": "显示左下角吸附按钮",
+      "page": "appearance",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "ToolButtonItems.SnapBottomRight",
+      "label": "显示右下角吸附按钮",
+      "page": "appearance",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "ToolButtonItems.SnapMaximize",
+      "label": "显示最大化吸附按钮",
+      "page": "appearance",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "ToolButtonItems.CloseAll",
+      "label": "显示关闭全部标签按钮",
+      "page": "appearance",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "path": "SnapButtonMoveCursor",
+      "label": "吸附后移动鼠标光标",
+      "page": "behavior",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "path": "HideGroupItemsInTabMenu",
+      "label": "在标签菜单中隐藏组操作项",
+      "page": "behavior",
+      "type": "boolean",
+      "default": false
+    },
     {
       "path": "SnapDetectionMode",
       "label": "检测窗口吸附的方式",
@@ -16,51 +147,6 @@
         {
           "value": "all",
           "label": "也检测 Windows 吸附"
-        }
-      ]
-    },
-    {
-      "path": "CloseAllTabsButtonPosition",
-      "label": "关闭全部标签按钮的位置",
-      "page": "behavior",
-      "type": "select",
-      "default": "topEnd",
-      "options": [
-        {
-          "value": "none",
-          "label": "隐藏"
-        },
-        {
-          "value": "topStart",
-          "label": "顶部起始处"
-        },
-        {
-          "value": "topEnd",
-          "label": "顶部末端"
-        },
-        {
-          "value": "leftStart",
-          "label": "左侧起始处"
-        },
-        {
-          "value": "leftEnd",
-          "label": "左侧末端"
-        },
-        {
-          "value": "rightStart",
-          "label": "右侧起始处"
-        },
-        {
-          "value": "rightEnd",
-          "label": "右侧末端"
-        },
-        {
-          "value": "bottomStart",
-          "label": "底部起始处"
-        },
-        {
-          "value": "bottomEnd",
-          "label": "底部末端"
         }
       ]
     },
@@ -90,12 +176,44 @@
       "default": true
     },
     {
+      "path": "TabEdgeTop.closeAllButtonStart",
+      "label": "起始端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "顶部",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "TabEdgeTop.closeAllButtonEnd",
+      "label": "末端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "顶部",
+      "type": "boolean",
+      "default": true
+    },
+    {
       "path": "TabEdgeLeft.addTabButton",
       "label": "显示添加标签按钮",
       "page": "appearance",
       "group": "左侧",
       "type": "boolean",
       "default": true
+    },
+    {
+      "path": "TabEdgeLeft.closeAllButtonStart",
+      "label": "起始端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "左侧",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "TabEdgeLeft.closeAllButtonEnd",
+      "label": "末端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "左侧",
+      "type": "boolean",
+      "default": false
     },
     {
       "path": "TabEdgeRight.addTabButton",
@@ -106,12 +224,44 @@
       "default": true
     },
     {
+      "path": "TabEdgeRight.closeAllButtonStart",
+      "label": "起始端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "右侧",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "TabEdgeRight.closeAllButtonEnd",
+      "label": "末端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "右侧",
+      "type": "boolean",
+      "default": false
+    },
+    {
       "path": "TabEdgeBottom.addTabButton",
       "label": "显示添加标签按钮",
       "page": "appearance",
       "group": "底部",
       "type": "boolean",
       "default": true
+    },
+    {
+      "path": "TabEdgeBottom.closeAllButtonStart",
+      "label": "起始端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "底部",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "TabEdgeBottom.closeAllButtonEnd",
+      "label": "末端显示关闭全部按钮",
+      "page": "appearance",
+      "group": "底部",
+      "type": "boolean",
+      "default": false
     },
     {
       "path": "EnableTabbingByDefault",
@@ -128,15 +278,29 @@
       "default": false
     },
     {
-      "path": "TaskbarActiveTabFirst",
-      "label": "将活动标签置于任务栏按钮首位",
+      "path": "TaskbarOrderMode",
+      "label": "任务栏按钮排序",
       "page": "general",
-      "type": "boolean",
-      "default": false
+      "type": "select",
+      "default": "position",
+      "options": [
+        {
+          "value": "none",
+          "label": "不排序"
+        },
+        {
+          "value": "active",
+          "label": "活动标签优先"
+        },
+        {
+          "value": "position",
+          "label": "按窗口位置"
+        }
+      ]
     },
     {
       "path": "TaskbarOrderDelayMilliseconds",
-      "label": "任务栏活动标签排序等待",
+      "label": "任务栏按钮排序等待",
       "page": "general",
       "type": "number",
       "default": 2000,
@@ -144,13 +308,6 @@
       "max": 10000,
       "scale": 1000,
       "unit": "秒"
-    },
-    {
-      "path": "HideInactiveTabs",
-      "label": "淡化非当前窗口的标签",
-      "page": "general",
-      "type": "boolean",
-      "default": false
     },
     {
       "path": "HideTabsOnFullscreen",
@@ -182,7 +339,14 @@
     },
     {
       "path": "EnableHoverActivate",
-      "label": "鼠标停留在标签上时切换窗口",
+      "label": "鼠标移入标签时切换窗口",
+      "page": "behavior",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "path": "EnableWheelSwitchTab",
+      "label": "在标签上滚动鼠标滚轮时切换窗口",
       "page": "behavior",
       "type": "boolean",
       "default": false
@@ -325,18 +489,22 @@
       "unit": "像素"
     },
     {
-      "path": "TabPositionByDefault",
-      "label": "顶部标签对齐",
+      "path": "TabEdgeTop.tabPlacement",
+      "label": "顶部标签排列",
       "page": "appearance",
       "type": "select",
-      "default": "TopLeft",
+      "default": "Start",
       "options": [
         {
-          "value": "TopLeft",
+          "value": "Start",
           "label": "靠左"
         },
         {
-          "value": "TopRight",
+          "value": "Center",
+          "label": "居中"
+        },
+        {
+          "value": "End",
           "label": "靠右"
         }
       ]
@@ -649,22 +817,25 @@
       "group": "左侧"
     },
     {
-      "path": "TabEdgeLeft.tabAlignment",
-      "label": "左侧标签对齐",
+      "path": "TabEdgeLeft.tabPlacement",
+      "label": "左侧标签排列",
       "page": "appearance",
       "type": "select",
-      "default": "TopLeft",
+      "default": "Start",
       "options": [
         {
-          "value": "TopLeft",
+          "value": "Start",
           "label": "起始端"
         },
         {
-          "value": "TopRight",
+          "value": "Center",
+          "label": "居中"
+        },
+        {
+          "value": "End",
           "label": "末端"
         }
       ],
-      "inherit": true,
       "group": "左侧"
     },
     {
@@ -898,22 +1069,25 @@
       "group": "右侧"
     },
     {
-      "path": "TabEdgeRight.tabAlignment",
-      "label": "右侧标签对齐",
+      "path": "TabEdgeRight.tabPlacement",
+      "label": "右侧标签排列",
       "page": "appearance",
       "type": "select",
-      "default": "TopLeft",
+      "default": "Start",
       "options": [
         {
-          "value": "TopLeft",
+          "value": "Start",
           "label": "起始端"
         },
         {
-          "value": "TopRight",
+          "value": "Center",
+          "label": "居中"
+        },
+        {
+          "value": "End",
           "label": "末端"
         }
       ],
-      "inherit": true,
       "group": "右侧"
     },
     {
@@ -1147,22 +1321,25 @@
       "group": "底部"
     },
     {
-      "path": "TabEdgeBottom.tabAlignment",
-      "label": "底部标签对齐",
+      "path": "TabEdgeBottom.tabPlacement",
+      "label": "底部标签排列",
       "page": "appearance",
       "type": "select",
-      "default": "TopLeft",
+      "default": "Start",
       "options": [
         {
-          "value": "TopLeft",
+          "value": "Start",
           "label": "起始端"
         },
         {
-          "value": "TopRight",
+          "value": "Center",
+          "label": "居中"
+        },
+        {
+          "value": "End",
           "label": "末端"
         }
       ],
-      "inherit": true,
       "group": "底部"
     },
     {
@@ -1437,6 +1614,96 @@
       "default": 0,
       "min": 0,
       "max": 2047
+    },
+    {
+      "path": "HotKeys.closeAllTabs",
+      "label": "关闭全部标签",
+      "page": "shortcuts",
+      "type": "hotkey",
+      "default": 0,
+      "min": 0,
+      "max": 8191
+    },
+    {
+      "path": "HotKeys.stepSnapLeft",
+      "label": "向左逐级吸附",
+      "page": "shortcuts",
+      "type": "hotkey",
+      "default": 6949,
+      "min": 0,
+      "max": 8191
+    },
+    {
+      "path": "HotKeys.stepSnapRight",
+      "label": "向右逐级吸附",
+      "page": "shortcuts",
+      "type": "hotkey",
+      "default": 6951,
+      "min": 0,
+      "max": 8191
+    },
+    {
+      "path": "HotKeys.stepSnapUp",
+      "label": "向上逐级吸附",
+      "page": "shortcuts",
+      "type": "hotkey",
+      "default": 6950,
+      "min": 0,
+      "max": 8191
+    },
+    {
+      "path": "HotKeys.stepSnapDown",
+      "label": "向下逐级吸附",
+      "page": "shortcuts",
+      "type": "hotkey",
+      "default": 6952,
+      "min": 0,
+      "max": 8191
+    },
+    {
+      "path": "HotKeys.snapTopLeft",
+      "label": "左上角吸附",
+      "page": "shortcuts",
+      "type": "hotkey",
+      "default": 0,
+      "min": 0,
+      "max": 8191
+    },
+    {
+      "path": "HotKeys.snapTopRight",
+      "label": "右上角吸附",
+      "page": "shortcuts",
+      "type": "hotkey",
+      "default": 0,
+      "min": 0,
+      "max": 8191
+    },
+    {
+      "path": "HotKeys.snapBottomLeft",
+      "label": "左下角吸附",
+      "page": "shortcuts",
+      "type": "hotkey",
+      "default": 0,
+      "min": 0,
+      "max": 8191
+    },
+    {
+      "path": "HotKeys.snapBottomRight",
+      "label": "右下角吸附",
+      "page": "shortcuts",
+      "type": "hotkey",
+      "default": 0,
+      "min": 0,
+      "max": 8191
+    },
+    {
+      "path": "HotKeys.snapMaximize",
+      "label": "最大化吸附",
+      "page": "shortcuts",
+      "type": "hotkey",
+      "default": 0,
+      "min": 0,
+      "max": 8191
     },
     {
       "path": "HotKeys.activateTab1",

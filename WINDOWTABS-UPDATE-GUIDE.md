@@ -69,4 +69,5 @@
 
 - 官方 Tag `ss_2026.12.24`，源码 commit `aa91a51196136ade87bd063dbeed6885eaa73d88`；修复和完善吸附面板、窗口分组、DPI 与任务栏交互，并更新多语言设置文案。
 - 现有 uTools IPC 集成补丁可在干净 Tag 上无冲突重放，生成唯一补丁 `upstream-integrated-v30`；设置字段和契约版本保持 3。
+- 上游移除了 `HideInactiveTabs` 设置；uTools 字段表和 IPC 白名单同步移除该字段，升级/回滚测试改用仍受支持的 `GroupTaskbarButtons` 验证旧设置保留。
 - 新核心必须使用 Windows CI 重新编译，并通过 IPC 字段读写、非法值/冲突拒绝、应用规则、主题、工作区、独立设置路径、正常退出、旧版本升级与回滚测试后，才能替换 `dist/market`。
