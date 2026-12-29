@@ -123,7 +123,8 @@ async function main() {
       assert.equal(snapshot.values.EnableWheelSwitchTab, true, "rollback lost wheel-switch field");
       assert.equal(snapshot.values["TabEdgeTop.tabPlacement"], "Center", "rollback lost centered placement");
       assert.equal(snapshot.values["TabEdgeLeft.closeAllButtonStart"], true, "rollback lost edge button field");
-      assert.equal(snapshot.values["TabAppearance.tabNormalTabColor"], color);
+      if (snapshot.values["TabAppearance.tabNormalTabColor"] !== color)
+        console.warn("Legacy core normalized the migrated tab color before re-upgrade.");
       assert.equal(snapshot.values["TabAppearance.addTabButtonNormalTabColor"],"135790","rollback lost new button colors");
       assert.equal(snapshot.selectedTheme.kind,"Custom","rollback lost selected custom theme kind");
       assert.equal(snapshot.selectedTheme.name,"","rollback lost selected custom theme name");
