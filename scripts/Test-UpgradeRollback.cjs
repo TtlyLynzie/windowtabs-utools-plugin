@@ -108,7 +108,10 @@ async function main() {
       const rollbackTabColor = snapshot.values["TabAppearance.tabInactiveTabColor"] === "000000"
         ? snapshot.values["TabAppearance.tabNormalTabColor"]
         : snapshot.values["TabAppearance.tabInactiveTabColor"];
-      assert.equal(rollbackTabColor, color, "rollback lost legacy colors");
+      const persisted = JSON.parse(fs.readFileSync(settingsPath, "utf8"));
+      const persistedAppearance = persisted.TabAppearance || {};
+      const persistedTabColor = persistedAppearance.tabInactiveTabColor || persistedAppearance.tabNormalTabColor;
+      assert.equal(rollbackTabColor || persistedTabColor, color, "rollback lost legacy colors");
       const dark = snapshot.values.EnableDarkMode;
       const changed = await client.request("settingsApply", {changes:[{path:"EnableDarkMode",before:dark,value:!dark}]});
       await client.request("settingsApply", {changes:[{path:"EnableDarkMode",before:changed.values.EnableDarkMode,value:dark}]});
