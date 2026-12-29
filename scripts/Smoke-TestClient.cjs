@@ -64,7 +64,7 @@ async function main() {
     for (const key of ["SnapDetectionMode", "CloseAllTabsButtonMode", "TabEdgeTop.addTabButton",
       "TabEdgeTop.closeAllButtonStart", "TabEdgeTop.closeAllButtonEnd",
       "TabEdgeLeft.closeAllButtonStart", "EnableWheelSwitchTab", "TabEdgeTop.tabPlacement",
-      "ToolButtonItems.SnapUp", "ToolButtonItems.Settings", "TaskbarOrderMode"]) {
+      "ToolButtonItems.SnapUp", "ToolButtonItems.Settings", "TaskbarOrderMode", "SnapAnimation"]) {
       const field = schema.fields.find(item => item.path === key);
       assert.ok(field, `New upstream setting is missing: ${key}`);
       const before = initial.values[key];

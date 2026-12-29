@@ -71,3 +71,9 @@
 - 现有 uTools IPC 集成补丁可在干净 Tag 上无冲突重放，生成唯一补丁 `upstream-integrated-v30`；设置字段和契约版本保持 3。
 - 上游移除了 `HideInactiveTabs` 设置；uTools 字段表和 IPC 白名单同步移除该字段，升级/回滚测试改用仍受支持的 `GroupTaskbarButtons` 验证旧设置保留。
 - 新核心必须使用 Windows CI 重新编译，并通过 IPC 字段读写、非法值/冲突拒绝、应用规则、主题、工作区、独立设置路径、正常退出、旧版本升级与回滚测试后，才能替换 `dist/market`。
+
+## ss_2026.12.28 集成核对
+
+- 官方 Tag `ss_2026.12.28`，源码 commit `b4c04339f23d71e7f78e0162dd5cfd685e32eb7f`；新增吸附动画设置、标签栏背景/边框颜色和多显示器吸附面板改进。
+- IPC 设置契约保持 v3；字段表新增 `SnapAnimation`、`TabAppearance.tabBarBackgroundColor` 和 `TabAppearance.tabBarBorderColor`，集成补丁为 `upstream-integrated-v31`。
+- 已在干净 Tag 上重放 IPC 与 updater-disable 补丁；必须以同一次 Windows CI artifact 完成运行、升级、回滚测试后更新市场目录。
