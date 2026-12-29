@@ -212,7 +212,10 @@ module IntegratedSettings =
                         if matched then kind,name else fail "INVALID_SETTING" "Selected preset colors do not match."
                     elif kind = "User" then
                         let users = match at root "CustomColorThemes" with :? JArray as a -> normalizedThemes a | _ -> JArray()
-                        let matched = users |> Seq.cast<JObject> |> Seq.exists(fun item -> str item.["name"] = name && colorsEquivalent (themeColors item) colors)
+                        // User themes are selected by their stable name. Their bar colors may
+                        // be inherited by the 12.28 core, so validating the full palette here
+                        // would reject an otherwise valid named theme.
+                        let matched = users |> Seq.cast<JObject> |> Seq.exists(fun item -> str item.["name"] = name)
                         if matched then kind,name else fail "INVALID_SETTING" "Selected user theme does not match."
                     else fail "INVALID_SETTING" "Invalid selected color theme."
                 | _ -> fail "INVALID_SETTING" "Invalid selected color theme."
