@@ -180,12 +180,18 @@ module IntegratedSettings =
             put root "SelectedColorTheme" (selection :> JToken)
         let writeThemeColors (root: JObject) colors =
             let appearanceObject = match at root "TabAppearance" with :? JObject as o -> o | _ -> JObject()
-            for key,rgb in colors do appearanceObject.[key] <- token (sprintf "%06X" rgb)
+            for key,rgb in colors do
+                appearanceObject.[key] <- token (sprintf "%06X" rgb)
+                if key.Contains("Normal") then
+                    appearanceObject.[key.Replace("Normal", "Inactive")] <- token (sprintf "%06X" rgb)
             put root "TabAppearance" (appearanceObject :> JToken)
         let writeSavedCustomColors (root: JObject) colors =
             let saved = JObject()
             saved.["ThemeName"] <- token "Custom"
-            for key,rgb in colors do saved.[themeKey ("TabAppearance."+key)] <- token rgb
+            for key,rgb in colors do
+                saved.[themeKey ("TabAppearance."+key)] <- token rgb
+                if key.Contains("Normal") then
+                    saved.[themeKey ("TabAppearance."+key.Replace("Normal", "Inactive"))] <- token rgb
             put root "SavedCustomColors" (saved :> JToken)
         let persistThemeSelection (root: JObject) kind name colors =
             setColorThemeSelection root kind name
