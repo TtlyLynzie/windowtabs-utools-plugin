@@ -247,7 +247,7 @@ module IntegratedSettings =
             ensureTrusted()
             let root = Services.settings.root
             let kind,name = selectedColorTheme root
-            obj ["contractVersion",box 2; "values",box (values()); "presets",box (presets());
+            obj ["contractVersion",box 3; "values",box (values()); "presets",box (presets());
                  "customThemes",box (match at root "CustomColorThemes" with :? JArray as a -> normalizedThemes a | _ -> JArray());
                  "selectedTheme",box (obj ["kind",box kind;"name",box name]);
                  "revision",box (revision root); "disabled",box Services.program.isDisabled]

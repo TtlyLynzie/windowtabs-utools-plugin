@@ -253,7 +253,7 @@ index 0000000..10bf184
 +            ensureTrusted()
 +            let root = Services.settings.root
 +            let kind,name = selectedColorTheme root
-+            obj ["contractVersion",box 2; "values",box (values()); "presets",box (presets());
++            obj ["contractVersion",box 3; "values",box (values()); "presets",box (presets());
 +                 "customThemes",box (match at root "CustomColorThemes" with :? JArray as a -> normalizedThemes a | _ -> JArray());
 +                 "selectedTheme",box (obj ["kind",box kind;"name",box name]);
 +                 "revision",box (revision root); "disabled",box Services.program.isDisabled]
@@ -573,7 +573,7 @@ index 0000000..c0624c7
 @@ -0,0 +1,1939 @@
 +{
 +  "contractVersion": 3,
-+  "upstream": "ss_2026.12.22.1",
++  "upstream": "ss_2026.12.28",
 +  "fields": [
 +    {
 +      "path": "ToolButtonsPosition",
