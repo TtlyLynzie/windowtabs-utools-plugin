@@ -195,8 +195,10 @@ module IntegratedSettings =
             put root "SavedCustomColors" (saved :> JToken)
         let persistThemeSelection (root: JObject) kind name colors =
             setColorThemeSelection root kind name
+            // Persist the effective palette for older cores as well; they do not
+            // resolve the newer User/Preset selection metadata on rollback.
+            writeThemeColors root colors
             if kind = "Custom" then
-                writeThemeColors root colors
                 writeSavedCustomColors root colors
         let colorsEquivalent expected actual =
             if expected = actual then true
