@@ -1,6 +1,6 @@
 {
   "contractVersion": 3,
-  "upstream": "ss_2026.12.22.1",
+  "upstream": "ss_2026.12.28",
   "fields": [
     {
       "path": "ToolButtonsPosition",
@@ -147,6 +147,27 @@
         {
           "value": "all",
           "label": "也检测 Windows 吸附"
+        }
+      ]
+    },
+    {
+      "path": "SnapAnimation",
+      "label": "吸附动画",
+      "page": "behavior",
+      "type": "select",
+      "default": "image",
+      "options": [
+        {
+          "value": "image",
+          "label": "图像动画"
+        },
+        {
+          "value": "window",
+          "label": "窗口动画"
+        },
+        {
+          "value": "none",
+          "label": "关闭动画"
         }
       ]
     },
@@ -1573,6 +1594,22 @@
       "type": "color",
       "default": "3A70B1",
       "group": "提醒闪烁"
+    },
+    {
+      "path": "TabAppearance.tabBarBackgroundColor",
+      "label": "标签栏 · 背景",
+      "page": "colors",
+      "type": "color",
+      "default": "EDF3FA",
+      "group": "标签栏"
+    },
+    {
+      "path": "TabAppearance.tabBarBorderColor",
+      "label": "标签栏 · 边框",
+      "page": "colors",
+      "type": "color",
+      "default": "3A70B1",
+      "group": "标签栏"
     },
     {
       "path": "EnableCtrlNumberHotKey",

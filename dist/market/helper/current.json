@@ -1,8 +1,8 @@
 {
-  "version": "ss_2026.12.24",
-  "buildId": "ss_2026.12.24-upstream-integrated-v30",
-  "sourceTag": "ss_2026.12.24",
-  "path": "ss_2026.12.24-upstream-integrated-v30/WindowTabs.exe",
+  "version": "ss_2026.12.28",
+  "buildId": "ss_2026.12.28-upstream-integrated-v31",
+  "sourceTag": "ss_2026.12.28",
+  "path": "ss_2026.12.28-upstream-integrated-v31/WindowTabs.exe",
   "protocol": 1,
   "ipc": true,
   "supportsIpc": true,
@@ -10,19 +10,19 @@
   "capabilities": [
     "integrated-settings-v1"
   ],
-  "schemaSha256": "9de5493b1ee904d745ddbd44d9d3dc99112f3aa0c2ea9518f96e0e774e8f9d1e",
-  "patchId": "upstream-integrated-v30",
-  "source": "https://github.com/standard-software/WindowTabs/releases/tag/ss_2026.12.24",
-  "sourceCommit": "aa91a51196136ade87bd063dbeed6885eaa73d88",
-  "sha256": "896129d4e595f8d0900cb1f7d863e5c00fdbcd8ca488042b29b4a68f9a2dc84f",
+  "schemaSha256": "31440d728ccf34934dc1a336ef1acfca0cacb7b95a56c90cdfebe320556339da",
+  "patchId": "upstream-integrated-v31",
+  "source": "https://github.com/standard-software/WindowTabs/releases/tag/ss_2026.12.28",
+  "sourceCommit": "b4c04339f23d71e7f78e0162dd5cfd685e32eb7f",
+  "sha256": "a9e38f2473114c20b7d4b28bf25f4142e1e9ad0e15da5e9a8f361f19004cf2e5",
   "updatePolicy": "disabled-runtime-download",
   "runtimeVerification": {
     "passed": true,
     "suite": "integrated-settings-v1",
-    "buildId": "ss_2026.12.24-upstream-integrated-v30",
-    "sha256": "896129d4e595f8d0900cb1f7d863e5c00fdbcd8ca488042b29b4a68f9a2dc84f",
-    "schemaSha256": "9de5493b1ee904d745ddbd44d9d3dc99112f3aa0c2ea9518f96e0e774e8f9d1e",
+    "buildId": "ss_2026.12.28-upstream-integrated-v31",
+    "sha256": "a9e38f2473114c20b7d4b28bf25f4142e1e9ad0e15da5e9a8f361f19004cf2e5",
+    "schemaSha256": "31440d728ccf34934dc1a336ef1acfca0cacb7b95a56c90cdfebe320556339da",
     "updaterDisabled": true,
-    "testedAt": "2026-12-24T02:10:12.922Z"
+    "testedAt": "2026-12-29T14:02:20.292Z"
   }
 }
