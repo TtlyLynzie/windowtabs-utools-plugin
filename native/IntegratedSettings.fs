@@ -192,6 +192,12 @@ module IntegratedSettings =
             if kind = "Custom" then
                 writeThemeColors root colors
                 writeSavedCustomColors root colors
+        let colorsEquivalent expected actual =
+            if expected = actual then true
+            else
+                let ignored = Set.ofList TabColorThemes.barKeys
+                let stripBar values = values |> List.filter(fun (key, _) -> not (ignored.Contains key))
+                stripBar expected = stripBar actual
         let validateThemeSelection (root: JObject) (parameters: JObject) colors =
             if isNull parameters.["themeSelection"] then
                 let users = match at root "CustomColorThemes" with :? JArray as a -> normalizedThemes a | _ -> JArray()
@@ -202,11 +208,11 @@ module IntegratedSettings =
                     let kind,name = str selection.["kind"],str selection.["name"]
                     if kind = "Custom" && name = "" then kind,name
                     elif kind = "Preset" then
-                        let matched = presets() |> Seq.cast<JObject> |> Seq.exists(fun item -> str item.["name"] = name && themeColors (item.["colors"] :?> JObject) = colors)
+                        let matched = presets() |> Seq.cast<JObject> |> Seq.exists(fun item -> str item.["name"] = name && colorsEquivalent (themeColors (item.["colors"] :?> JObject)) colors)
                         if matched then kind,name else fail "INVALID_SETTING" "Selected preset colors do not match."
                     elif kind = "User" then
                         let users = match at root "CustomColorThemes" with :? JArray as a -> normalizedThemes a | _ -> JArray()
-                        let matched = users |> Seq.cast<JObject> |> Seq.exists(fun item -> str item.["name"] = name && themeColors item = colors)
+                        let matched = users |> Seq.cast<JObject> |> Seq.exists(fun item -> str item.["name"] = name && colorsEquivalent (themeColors item) colors)
                         if matched then kind,name else fail "INVALID_SETTING" "Selected user theme does not match."
                     else fail "INVALID_SETTING" "Invalid selected color theme."
                 | _ -> fail "INVALID_SETTING" "Invalid selected color theme."
