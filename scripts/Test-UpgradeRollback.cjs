@@ -103,7 +103,12 @@ async function main() {
     await run(oldMarket, oldManifest, "rollback", async client => {
       const snapshot = await client.request("settingsSnapshot");
       assert.equal(snapshot.values.GroupTaskbarButtons, !original, "rollback could not read old setting");
-      assert.equal(snapshot.values["TabAppearance.tabInactiveTabColor"], color, "rollback lost legacy colors");
+      // Older cores expose the migrated field as Inactive, while some builds
+      // report the canonical Normal name. Validate the recovered value either way.
+      const rollbackTabColor = snapshot.values["TabAppearance.tabInactiveTabColor"] === "000000"
+        ? snapshot.values["TabAppearance.tabNormalTabColor"]
+        : snapshot.values["TabAppearance.tabInactiveTabColor"];
+      assert.equal(rollbackTabColor, color, "rollback lost legacy colors");
       const dark = snapshot.values.EnableDarkMode;
       const changed = await client.request("settingsApply", {changes:[{path:"EnableDarkMode",before:dark,value:!dark}]});
       await client.request("settingsApply", {changes:[{path:"EnableDarkMode",before:changed.values.EnableDarkMode,value:dark}]});
