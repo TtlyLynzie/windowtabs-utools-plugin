@@ -1,13 +1,11 @@
 'use strict';
 (() => {
   const $ = id => document.getElementById(id), M = window.SettingsModel, api = window.windowTabs;
-  const pages = [
-    ['home','概览','从这里开始'],['apps','应用规则','选择哪些窗口使用标签'],
-    ['appearance','外观与配色','位置、形状与颜色'],['usage','操作习惯','窗口行为与快捷键'],
-    ['workspaces','工作区','记住常用的窗口组合'],['general','设置与帮助','启动、数据与常见问题']
-  ];
-  let schema, draft, page='home', status={}, busy=false, edge='顶部', apps=null, workspaces=null;
-  let restoreTimer=null, generation=0, appearanceMode='layout', usageMode='behavior';
+  const nav = window.WindowTabsNavigation;
+  const hints={apps:'选择哪些窗口使用标签',workspaces:'记住常用的窗口组合',appearance:'位置、形状与按钮',colors:'调整标签和按钮颜色',behavior:'鼠标、预览与窗口吸附',shortcuts:'设置键盘操作',general:'全局偏好与设置文件',help:'诊断与版本信息'};
+  const pages=nav.pages.map(([id,label])=>[id,label,hints[id]]);
+  let schema, draft, page='apps', status={}, busy=false, edge='Top', apps=null, workspaces=null;
+  let restoreTimer=null, generation=0, appearanceTab='layout';
   let appsRefreshTimer=null, appsRefreshInFlight=null, appsRefreshGeneration=0;
   let preferredScheme='', schemeChoiceDirty=false;
   let appStatusFilter='all', appSort='name-asc', workspaceSort='saved';
@@ -66,7 +64,7 @@
     $('saveState').className='save-state'+(n?' pending':'');
   }
   function renderConnection() {
-    $('connection').hidden=page!=='home';
+    $('connection').hidden=false;
     const ready=status.state==='READY', integrated=ready&&status.capabilities?.includes('integrated-settings-v1');
     $('statusDot').className='dot'+(ready&&!status.disabled?' ready':'');
     $('statusText').textContent=ready?(status.disabled?'已暂停':'已启用'):status.state==='UNSUPPORTED_PLATFORM'?'需要 Windows 电脑':status.state==='INSTALLED_STOPPED'?'尚未启用':'等待连接';
@@ -79,9 +77,20 @@
     actions.querySelectorAll('button').forEach(b=>b.disabled=busy);
   }
   function navigation() {
-    $('navigation').replaceChildren(...pages.map(([id,label])=>el('button',{
-      type:'button','aria-current':page===id?'page':'false',onclick:()=>{if(page==='apps'&&id!=='apps')stopAppsAutoRefresh();page=id;render();loadPage();}
-    },label)));
+    const items=[];let group='';
+    for(const [id,label,section] of nav.pages){
+      if(section!==group){group=section;items.push(el('small',{class:'nav-group'},section));}
+      items.push(el('button',{type:'button','aria-current':page===id?'page':'false',onclick:()=>go(id)},label));
+    }
+    $('navigation').replaceChildren(...items);
+  }
+  function go(target,section,side){
+    const old=page;page=pages.some(p=>p[0]===target)?target:'apps';
+    if(old==='apps'&&page!=='apps')stopAppsAutoRefresh();
+    if(side)edge=side;
+    try{localStorage.setItem('windowtabs.ui.v1',JSON.stringify({page,edge}));}catch(_){}
+    render();if(draft)loadPage();
+    if(section)requestAnimationFrame(()=>document.getElementById('settings-'+section)?.scrollIntoView({block:'start'}));
   }
   async function connect(restart=false) {
     const currentGeneration=++generation; note('正在准备窗口标签…');
@@ -194,8 +203,10 @@
   }
   function fieldRow(f) {
     const value=draft.values[f.path], id='field-'+f.path.replaceAll('.','-');
+    const label=f.path==='ToolButtonItems.Settings'?'显示插件设置按钮':f.label;
+    const description=f.path==='ToolButtonItems.Settings'?'标签栏上的齿轮会打开 uTools 内的 WindowTabs 设置。':f.description;
     const controls=el('div',{class:'field-controls'});
-    const set=v=>{try{draft.set(f.path,v);updateSavebar();if(f.path==='EnableDarkMode')applyTheme();if(f.page==='shortcuts')render();if(f.type==='color')updatePreview();}catch(e){note(e.message,true);}};
+    const set=v=>{try{draft.set(f.path,v);updateSavebar();if(f.path==='EnableDarkMode')applyTheme();if(f.page==='shortcuts')render();if(f.type==='color')updatePreview();if(f.path==='TabAppearance.tabHeight')$('layoutPreview')?.style.setProperty('--tab-height',Math.min(64,Math.max(20,v))+'px');}catch(e){note(e.message,true);}};
     let input;
     if(f.type==='boolean') input=el('input',{id,type:'checkbox',checked:Boolean(value),onchange:e=>set(e.target.checked)});
     if(f.type==='number') input=el('input',{id,type:'number',min:f.min/(f.scale||1),max:f.max/(f.scale||1),step:1/(f.scale||1),value:value===null?'':value/(f.scale||1),onchange:e=>{
@@ -220,7 +231,7 @@
       controls.append(el('label',{class:'inherit'},el('input',{type:'checkbox',checked:value===null,onchange:e=>{set(e.target.checked?null:f.default);render();}}),'自动'));
     }
     controls.append(input);if(f.unit)controls.append(el('span',{class:'unit'},f.unit));
-    return el('div',{class:'row'+(f.path.endsWith('.tabShape')?' shape-row':'')},el('div',{class:'row-label'},el('label',{htmlFor:id},f.label),f.description?el('p',{class:'help'},f.description):null),controls);
+    return el('div',{class:'row'+(f.path.endsWith('.tabShape')?' shape-row':'')},el('div',{class:'row-label'},el('label',{htmlFor:id},label),description?el('p',{class:'help'},description):null),controls);
   }
   function sectionTabs(options,selected,onSelect) {
     return el('div',{class:'section-tabs',role:'tablist'},options.map(([value,label])=>el('button',{
@@ -235,47 +246,28 @@
         e.preventDefault();if(target)target.open=true;document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
       }},label)));
   }
-  function isCommonAppearanceField(f) {
-    return ['TabEdges','TabEdgeTop.tabPlacement','TabEdgeLeft.tabPlacement','TabEdgeRight.tabPlacement','TabEdgeBottom.tabPlacement','TabVerticalDirection','HideTabsWhenDownByDefault'].includes(f.path) ||
-      /(?:tabShape|tabHeight|tabMaxWidth|hideTabsWhenDownByDefault)$/.test(f.path);
-  }
   function settingsPage() {
     const content=[];
-    const sourcePages=page==='appearance'?[appearanceMode==='colors'?'colors':'appearance']:
-      page==='usage'?[usageMode==='shortcuts'?'shortcuts':'behavior']:[page];
-    if(page==='appearance'&&appearanceMode==='layout') {
-      content.push(el('p',{class:'help'},'顶部设置也作为默认样式。其他边缘选择“自动”时使用原版的继承规则。'),
-        el('div',{class:'pill-list'},['顶部','左侧','右侧','底部'].map(name=>el('button',{type:'button',class:edge===name?'selected':'',onclick:()=>{edge=name;render();}},name))));
+    if(page==='appearance'){
+      if(appearanceTab!=='buttons')content.push(el('div',{class:'pill-list'},[['Top','顶部'],['Left','左侧'],['Right','右侧'],['Bottom','底部']].map(([id,label])=>
+        el('button',{type:'button',class:edge===id?'selected':'',onclick:()=>{edge=id;render();}},label))));
+      content.push(el('p',{class:'help'},'“自动”沿用核心的继承规则；预览仅作效果示意。'));
     }
-    const fs=schema.fields.filter(f=>sourcePages.includes(f.page)&&
-      !(page==='general'&&f.path==='RunAtStartup')&&
-      (page!=='appearance'||appearanceMode!=='layout'||f.path==='TabEdges'||(f.group||'顶部')===edge));
-    const sections=[];
-    if(page==='appearance'&&appearanceMode==='layout') {
-      const common=fs.filter(isCommonAppearanceField),advanced=fs.filter(f=>!isCommonAppearanceField(f));
-      if(common.length)sections.push({label:'常用外观',rows:common.map(fieldRow)});
-      // Layout controls are all first-class settings. Keep them visible so users
-      // do not have to open a collapsed "更多布局选项" section to find edge
-      // buttons, tool buttons, and per-edge behavior.
-      if(advanced.length)sections.push({label:'其他布局设置',rows:advanced.map(fieldRow)});
-    } else {
-      const groups=new Map();
-      for(const f of fs){const name=f.group||({general:'日常使用',behavior:'窗口与标签',shortcuts:'快捷键',colors:'标签状态'}[f.page])||'设置';if(!groups.has(name))groups.set(name,[]);groups.get(name).push(fieldRow(f));}
-      for(const [label,rows] of groups)sections.push({label,rows});
-    }
+    const allowed=page==='appearance' ? {layout:['edges','position','size','spacing'],buttons:['tools','icons','buttons'],hide:['visibility','hide']}[appearanceTab] : null;
+    const sections=nav.sections.filter(s=>s.page===page&&(!allowed||allowed.includes(s.id))&&(!s.edge||s.edge===edge));
     const directory=[];
-    for(const [i,section] of sections.entries()) {
-      const id=`settings-section-${i}`;
-      if(section.advanced) {
-        const details=el('details',{class:'card advanced-section',id},el('summary',{},`${section.label}（${section.rows.length} 项）`),el('div',{class:'advanced-content'},...section.rows));
+    for(const section of sections) {
+      const id='settings-'+section.id+(section.edge?'-'+section.edge:'');
+      const rows=section.paths.map(path=>fieldRow(schema.fields.find(f=>f.path===path)));
+      if(section.id==='spacing') {
+        const details=el('details',{class:'card advanced-section',id},el('summary',{},section.label),el('div',{class:'advanced-content'},...rows));
         content.push(details);directory.push({id,label:section.label,target:details});
       } else {
-        const node=card(section.label,...section.rows);node.id=id;content.push(node);directory.push({id,label:section.label});
+        const node=card(section.label,...rows);node.id=id;content.push(node);directory.push({id,label:section.label});
       }
     }
-    const nav=outline(directory);if(nav)content.unshift(nav);
-    if(!fs.length)content.push(empty('此页面暂无可调整的设置',''));
-    if(page==='usage'&&usageMode==='shortcuts')content.unshift(el('p',{class:'help'},'点击输入框后按下组合键；按 Backspace 清除。数字模式启用时，第 1–9 个标签使用统一组合键。'));
+    const directoryNav=outline(directory);if(directoryNav)content.unshift(directoryNav);
+    if(page==='shortcuts')content.unshift(el('p',{class:'help'},'点击输入框后按下组合键；按 Backspace 清除。数字模式启用时，第 1–9 个标签使用统一组合键。'));
     return content;
   }
   function updatePreview() {
@@ -291,6 +283,18 @@
     draft.snapshot.presets.forEach((p,i)=>presets.append(el('option',{value:'p'+i},p.name)));
     draft.snapshot.customThemes.forEach((p,i)=>presets.append(el('option',{value:'c'+i},p.name+' · 我的配色')));
     presets.addEventListener('change',()=>{if(!presets.value)return;const i=Number(presets.value.slice(1));preferredScheme=schemeOptions().find(p=>p.value===presets.value).key;schemeChoiceDirty=true;draft.applyPreset(presets.value[0]==='p'?draft.snapshot.presets[i].colors:M.colorsFromTheme(draft.snapshot.customThemes[i]));render();});
+    const swatches=el('div',{class:'theme-grid'},...schemeOptions().map(item=>{
+      const sample=item.colors;
+      const tile=el('button',{type:'button',class:'theme-tile',onclick:()=>{presets.value=item.value;presets.dispatchEvent(new Event('change'));}},
+        el('span',{class:'theme-sample'},['Normal','Selected','Active'].map(state=>{
+          const swatch=el('span',{},state==='Normal'?'普通':state==='Selected'?'已选择':'当前');
+          swatch.style.backgroundColor='#'+sample['tab'+state+'TabColor'];
+          swatch.style.color='#'+sample['tab'+state+'TextColor'];
+          return swatch;
+        })),el('span',{},item.key.startsWith('custom:')?'我的配色 · '+item.key.slice(7):item.key.slice(7)));
+      if(preferredScheme===item.key)tile.setAttribute('aria-current','true');
+      return tile;
+    }));
     const themeActions=el('div',{class:'actions'},presets,button('保存为我的配色',async()=>{
       const name=await nameDialog('保存当前配色');if(!name)return;
       const themes=clone(draft.snapshot.customThemes);themes.push(M.themeFromValues(name,draft.values));
@@ -302,14 +306,12 @@
       button('改名',async()=>{const name=await nameDialog('修改配色名称',t.name);if(name){const items=clone(draft.snapshot.customThemes);items[i].name=name;const selected=draft.snapshot.selectedTheme;await saveThemes(items,selected?.kind==='User'&&selected.name===t.name?{kind:'User',name}:undefined);}}),
       button('上移',async()=>{if(i){const items=clone(draft.snapshot.customThemes);[items[i-1],items[i]]=[items[i],items[i-1]];await saveThemes(items);}}),
       button('删除',async()=>{if(await ask('删除这个配色？',el('p',{},t.name),'删除')){const selected=draft.snapshot.selectedTheme;await saveThemes(draft.snapshot.customThemes.filter((_,n)=>n!==i),selected?.kind==='User'&&selected.name===t.name?{kind:'Custom',name:''}:undefined);}},'danger')))));
-    return [card('配色方案',themeActions,el('div',{id:'colorPreview',class:'preview'}),el('p',{class:'help'},'这是颜色示意；实际标签的形状与尺寸由“标签外观”决定。')),...settingsPage(),...(draft.snapshot.customThemes.length?[card('我的配色',saved)]:[])];
+    return [card('配色方案',themeActions,swatches,el('div',{id:'colorPreview',class:'preview'}),el('p',{class:'help'},'这是颜色示意；实际标签的形状与尺寸由“标签外观”决定。')),...settingsPage(),...(draft.snapshot.customThemes.length?[card('我的配色',saved)]:[])];
   }
   function appearancePage() {
-    return [sectionTabs([['layout','布局与位置'],['colors','配色']],appearanceMode,value=>{appearanceMode=value;}),
-      ...(appearanceMode==='colors'?colorsPage():settingsPage())];
-  }
-  function usagePage() {
-    return [sectionTabs([['behavior','窗口行为'],['shortcuts','快捷键']],usageMode,value=>{usageMode=value;}),...settingsPage()];
+    const sample=el('div',{id:'layoutPreview',class:'layout-preview'},el('span',{},'文件夹'),el('span',{},'浏览器'),el('span',{},'编辑器'),el('span',{},'＋'));
+    sample.style.setProperty('--tab-height',Math.min(64,Math.max(20,draft.values['TabAppearance.tabHeight']||28))+'px');
+    return [card('标签效果示意',sample),sectionTabs([['layout','布局'],['buttons','按钮'],['hide','自动隐藏']],appearanceTab,value=>{appearanceTab=value;}),...settingsPage()];
   }
   async function saveThemes(items,themeSelection) {
     const snapshot=await api.integrated('themesUpdate',{items,revision:draft.snapshot.revision,...(themeSelection?{themeSelection}:{})});
@@ -419,20 +421,30 @@
       await refreshSnapshot(true);note('备份已导入。');
     }catch(e){await refreshSnapshot(true);note(`导入在第 ${applied+1} 步停止，部分内容可能已保存。请检查当前设置，必要时用原备份恢复。`,true);}
   }
-  function homePage() {
-    return [el('div',{class:'intro'},el('h2',{},'把多个窗口，整理成一组标签'),el('p',{class:'help'},'直接在 uTools 里选择应用、调整外观、保存常用组合。')),
-      card('开始使用',el('ol',{class:'steps'},el('li',{},'打开你常用的应用窗口。'),el('li',{},'在“应用规则”中，为需要的应用开启“使用标签”。'),el('li',{},'将标签拖到一起组合；常用组合可以保存为工作区。')),
-        button('选择需要标签的应用',async()=>{page='apps';render();await loadPage();},'primary')),
-      card('按你的习惯调整',el('div',{class:'actions'},button('调整标签外观',()=>{page='appearance';appearanceMode='layout';render();}),button('选择配色',()=>{page='appearance';appearanceMode='colors';render();}),button('设置快捷键',()=>{page='usage';usageMode='shortcuts';render();})))];
-  }
   function applyTheme(){document.body.classList.toggle('dark',Boolean(draft?.values.EnableDarkMode));}
+  function searchResults(query){
+    const q=query.trim().toLowerCase();if(!q)return [];
+    const aliases={snap:'吸附',preview:'预览',dark:'深色'};
+    return nav.sections.flatMap(s=>s.paths.map(path=>({section:s,field:schema.fields.find(f=>f.path===path),path})))
+      .filter(({section,field,path})=>[field.label,path,section.label,...(section.edge?[{Top:'顶部',Left:'左侧',Right:'右侧',Bottom:'底部'}[section.edge]]:[])].join(' ').toLowerCase().includes(aliases[q]||q)).slice(0,40);
+  }
+  function showSearch(){
+    const input=el('input',{type:'search',placeholder:'搜索设置、边缘或功能',ariaLabel:'搜索设置'});
+    const results=el('div',{class:'search-results'});
+    const refresh=()=>results.replaceChildren(...searchResults(input.value).map(({section,field,path})=>button(`${pages.find(p=>p[0]===section.page)[1]} › ${section.label} › ${field.label}`,()=>{
+      $('dialog').close();if(section.page==='appearance')appearanceTab=['tools','icons','buttons'].includes(section.id)?'buttons':['visibility','hide'].includes(section.id)?'hide':'layout';
+      go(section.page,null,section.edge);requestAnimationFrame(()=>{const target=document.getElementById('field-'+path.replaceAll('.','-'));target?.closest('details')?.setAttribute('open','');target?.scrollIntoView({block:'center'});target?.focus();});
+    })));
+    input.addEventListener('input',refresh);
+    $('dialogTitle').textContent='搜索设置';$('dialogBody').replaceChildren(input,results);$('dialogAccept').textContent='关闭';$('dialog').showModal();input.focus();
+  }
   function render() {
     navigation();const meta=pages.find(p=>p[0]===page);$('pageTitle').textContent=meta[1];$('pageHint').textContent=meta[2];
     applyTheme();renderConnection();
     if(!draft) {
-      $('content').replaceChildren(empty(status.state==='UNSUPPORTED_PLATFORM'?'窗口标签仅支持 Windows':'连接后开始设置','连接成功前，不会读取默认值覆盖你的原设置。'),card('遇到问题？',page!=='home'?button('返回概览连接',()=>{page='home';render();}):null,button('复制诊断信息',async()=>{await api.copyDiagnostics();note('诊断信息已复制。');})));
+      $('content').replaceChildren(empty(status.state==='UNSUPPORTED_PLATFORM'?'窗口标签仅支持 Windows':'连接后开始设置','连接成功前，不会读取默认值覆盖你的原设置。'),button('重试连接',()=>connect(false)),button('复制诊断信息',async()=>{await api.copyDiagnostics();note('诊断信息已复制。');}));
     }else {
-      const nodes=page==='home'?homePage():page==='apps'?appsPage():page==='workspaces'?workspacesPage():page==='appearance'?appearancePage():page==='usage'?usagePage():page==='general'?generalPage():settingsPage();
+      const nodes=page==='apps'?appsPage():page==='workspaces'?workspacesPage():page==='appearance'?appearancePage():page==='colors'?colorsPage():page==='general'?generalPage().slice(0,-1):page==='help'?[generalPage().at(-1)]:settingsPage();
       $('content').replaceChildren(...nodes);updatePreview();
     }
     updateSavebar();
@@ -440,21 +452,19 @@
   $('save').onclick=()=>run(save);
   $('discard').onclick=()=>run(async()=>{if(await ask('撤销未保存的修改？',el('p',{},'已保存的设置不受影响。'),'撤销')){draft.reset(draft.snapshot);render();note('已撤销未保存的修改。');}});
   $('importFile').onchange=e=>run(()=>importBackup(e.target.files[0]));
+  $('searchSettings').onclick=showSearch;
+  document.addEventListener('keydown',event=>{if(event.ctrlKey&&event.key.toLowerCase()==='k'&&!$('dialog').open&&!event.target.closest('input')){event.preventDefault();showSearch();}});
   if(!api){status={state:'UNSUPPORTED_PLATFORM'};render();note('请在 uTools 中打开插件。');return;}
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='hidden')stopAppsAutoRefresh();
     else if(page==='apps'&&draft){loadPage();}
   });
   schema=api.getSchema();
+  try{const saved=JSON.parse(localStorage.getItem('windowtabs.ui.v1'));if(pages.some(p=>p[0]===saved?.page))page=saved.page;if(['Top','Left','Right','Bottom'].includes(saved?.edge))edge=saved.edge;}catch(_){}
   api.onEvent(({event,payload})=>{
     if(event==='navigate'){
       const target=payload.page;
-      if(target==='colors'){page='appearance';appearanceMode='colors';}
-      else if(target==='appearance'){page='appearance';appearanceMode='layout';}
-      else if(target==='shortcuts'){page='usage';usageMode='shortcuts';}
-      else if(target==='behavior'){page='usage';usageMode='behavior';}
-      else page=target;
-      render();if(draft)loadPage();
+      if(target==='usage')go('behavior');else if(target==='home')go('apps');else go(target);
     }
     if(event==='stateChanged'){status=payload;renderConnection();}
     if(event==='error')note(errors[payload?.code]||'窗口标签暂时不可用，请重新连接。',true);

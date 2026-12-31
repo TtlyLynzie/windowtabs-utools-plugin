@@ -409,7 +409,13 @@ class HelperManager {
     this.capabilities = [];
     this.listeners = new Set();
     this.pluginActive = false;
-    this.pipe.onEvent((event) => this.emit(event.event, event.payload));
+    this.pipe.onEvent((event) => {
+      if (event.event === "openPluginSettings") {
+        this.emit("navigate", { page: "general" });
+        if (typeof utools !== "undefined" && typeof utools.redirect === "function")
+          utools.redirect(["WindowTabs", "WindowTabs 设置"]);
+      } else this.emit(event.event, event.payload);
+    });
   }
 
   get state() { return this.lifecycle.state; }
