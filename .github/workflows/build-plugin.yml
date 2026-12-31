@@ -21,6 +21,7 @@ on:
       - 'index.html'
       - 'renderer.js'
       - 'settings-model.js'
+      - 'settings-navigation.js'
       - 'settings-schema.json'
       - 'styles.css'
       - 'preload.js'
@@ -183,6 +184,7 @@ jobs:
           node --check renderer.js
           node tests/smoke-test.mjs
           node tests/settings-model.cjs
+          node docs/check-navigation.cjs
           node tests/lifecycle-state.cjs
           node tests/settings-storage.cjs
           node tests/ipc-transport.cjs

@@ -25,6 +25,24 @@ async function test(root) {
   assert.equal(manager.exitPromise, undefined);
 }
 
+function testNativeSettingsNavigation(root) {
+  const filename = path.join(root, "preload.js");
+  const redirects = [];
+  const utools = { redirect: target => redirects.push(target) };
+  const sandbox = { require: createRequire(filename), __dirname: root, process, Buffer,
+    setTimeout, clearTimeout, console, window: {}, global: { utools }, utools, module: { exports: {} } };
+  vm.runInNewContext(fs.readFileSync(filename, "utf8") + "\nmodule.exports = manager;", sandbox, { filename });
+  const manager = sandbox.module.exports;
+  const events = [];
+  manager.onEvent(event => events.push(event));
+  manager.pipe.handleData(Buffer.from(JSON.stringify({ type: "event", event: "openPluginSettings", payload: { page: "general" } }) + "\n"));
+  assert.equal(redirects.length, 1);
+  assert.deepEqual(Array.from(redirects[0]), ["WindowTabs", "WindowTabs 设置"]);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].event, "navigate");
+  assert.equal(events[0].payload.page, "general");
+}
+
 async function testStopKeepsHelperFiles(root) {
   const dataRoot = fs.mkdtempSync(path.join(os.tmpdir(), "windowtabs-plugin-stop-"));
   const helperRoot = path.join(dataRoot, "helper");
@@ -230,6 +248,7 @@ async function testHelperUpgradeAndRollback() {
 (async () => {
   const root = path.resolve(__dirname, "..");
   await test(root);
+  testNativeSettingsNavigation(root);
   await testStopKeepsHelperFiles(root);
   await testPrepareUninstallRemovesHelper(root);
   await testStatusRefreshDoesNotRecreateCleanedHelper();

@@ -22,7 +22,7 @@ node "$ROOT_DIR/scripts/validate-helper.mjs" "$ROOT_DIR"
 
 cp "$ROOT_DIR/plugin.json" "$ROOT_DIR/index.html" "$ROOT_DIR/renderer.js" \
   "$ROOT_DIR/styles.css" "$ROOT_DIR/preload.js" "$ROOT_DIR/logo.png" \
-  "$ROOT_DIR/settings-model.js" "$ROOT_DIR/settings-schema.json" \
+  "$ROOT_DIR/settings-model.js" "$ROOT_DIR/settings-navigation.js" "$ROOT_DIR/settings-schema.json" \
   "$ROOT_DIR/lifecycle-state.js" "$ROOT_DIR/settings-storage.js" "$STAGE_DIR/"
 
 mkdir -p "$STAGE_DIR/LICENSES"

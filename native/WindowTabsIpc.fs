@@ -47,7 +47,8 @@ module WindowTabsIpc =
 
     let private exposedSettings =
         [| "IncludedPaths"; "ExcludedPaths"; "AutoGroupingPaths"
-           "HideInactiveTabs"; "GroupTaskbarButtons"; "TaskbarOrderDelayMilliseconds"; "EnableTabbingByDefault"
+           "GroupTaskbarButtons"; "TaskbarOrderDelayMilliseconds"; "EnableTabbingByDefault"
+           "SnapAnimation"
            "EnableCtrlNumberHotKey"; "EnableAltNumberHotKey"; "EnableHoverActivate"; "EnableWheelSwitchTab"
            "EnableTabPreview"; "TabPreviewDelay"; "TabPreviewSize"
            "TabCloseButton"; "TabPinButton"; "TabPositionByDefault"
@@ -56,9 +57,7 @@ module WindowTabsIpc =
            "HideTabsWhileMoving"; "LockWindowPosition"; "SnapTabHeightMargin"; "SnapTabMarginDelayMilliseconds"
            "ChangeTabPositionOnSnap"; "SnapDetectionMode"
            "CloseAllTabsButtonMode"; "SnapOnDragDetach"; "TabAppearance"
-           "AnchorTabMenus"; "ToolButtonsPosition"; "ToolButtonsGroupMenu"
-           "ToolButtonsSettings"; "ToolButtonsSnapLeft"; "ToolButtonsSnapRight"
-           "ToolButtonsCloseAll"; "SnapButtonMoveCursor"; "HideGroupItemsInTabMenu"
+           "ToolButtonsPosition"; "ToolButtonItems"; "TaskbarOrderMode"; "SnapButtonMoveCursor"; "HideGroupItemsInTabMenu"
            "IsDisabled"; "EnableDarkMode" |]
 
     let private makeObject (properties: JProperty array) = JObject(properties)
@@ -163,7 +162,7 @@ module WindowTabsIpc =
           | "hello" ->
               success (makeObject([| JProperty("coreVersion", coreVersion);
                                  JProperty("protocolVersion", protocolVersion);
-                                 JProperty("buildId", coreVersion + "-upstream-integrated-v25");
+                                 JProperty("buildId", coreVersion + "-upstream-integrated-v32");
                                  JProperty("pid", Process.GetCurrentProcess().Id);
                                  JProperty("groupCount", 0);
                                  JProperty("capabilities", JArray([| JValue("status") :> JToken; JValue("config") :> JToken; JValue("integrated-settings-v1") :> JToken |]));
@@ -208,11 +207,20 @@ module WindowTabsIpc =
         let cancellation = new CancellationTokenSource()
         let mutable task: Task = null
         let mutable parentMonitor: Task = null
+        let mutable activeWriter: StreamWriter = null
+        do PluginSettingsBridge.register(fun () ->
+            let writer = activeWriter
+            if not (isNull writer) then
+                try
+                    lock writer (fun () ->
+                        writer.WriteLine("{\"type\":\"event\",\"event\":\"openPluginSettings\",\"payload\":{\"page\":\"general\"}}"))
+                with ex -> log (sprintf "Could not notify plugin settings: %O" ex))
 
         let handleClient (pipe: NamedPipeServerStream) =
             use reader = new StreamReader(pipe, utf8NoBom, false, 65536, true)
             use writer = new StreamWriter(pipe, utf8NoBom, 65536, true)
             writer.AutoFlush <- true
+            activeWriter <- writer
             let mutable connected = true
             while connected && not cancellation.IsCancellationRequested do
                 let line = reader.ReadLine()
@@ -233,11 +241,12 @@ module WindowTabsIpc =
                             | ex ->
                                 log (sprintf "IPC request failed: %O" ex)
                                 error "INTERNAL_ERROR" ex.Message
-                        writer.WriteLine((response id body).ToString(Formatting.None))
+                        lock writer (fun () -> writer.WriteLine((response id body).ToString(Formatting.None)))
                     with
                     | ex ->
                         log (sprintf "IPC client disconnected after malformed request: %O" ex)
                         connected <- false
+            activeWriter <- null
 
         let listen() =
             try
